@@ -37,12 +37,14 @@ const PROFANE = /\b(fuck\w*|shit\w*|damn\w*|goddamn\w*|hell|crap\w*|ass|bullshit
 const PERSON = /\b(users?|operators?|humans?|people|person|reviewers?|authors?|maintainers?|colleagues?|engineers?|developers?|team(mates)?|customers?|they|them|he|she|his|her)\b/i;
 const YELL = /\b[A-Z][A-Z'.]{2,}\b/;
 
+// Text arrives with LF or CRLF endings (a Windows checkout with core.autocrlf=true). Every parser splits through here.
+const splitLines = (text) => text.split(/\r?\n/);
 export const sha = (text) => createHash("sha256").update(text.trim()).digest("hex").slice(0, 12);
 const skills = () => readdirSync(SKILLS).filter((name) => existsSync(join(SKILLS, name, "SKILL.md"))).sort();
 
 // Line ranges of the regions an overlay may replace. Fenced code never starts or ends a region.
 export function regions(markdown) {
-  const lines = markdown.split("\n");
+  const lines = splitLines(markdown);
   let start = 0;
   if (lines[0] === "---") start = lines.indexOf("---", 1) + 1;
   let fenced = false;
@@ -67,7 +69,7 @@ const text = ({ lines }, { start, end }) => lines.slice(start, end).join("\n").t
 export function parseOverlay(source) {
   const parsed = new Map();
   let current;
-  for (const line of source.split("\n")) {
+  for (const line of splitLines(source)) {
     const header = line.match(/^@@ (head|section (.+)) ([0-9a-f]{12})\s*$/);
     if (header) {
       current = header[1];
@@ -82,8 +84,8 @@ export function parseOverlay(source) {
 
 // Every list item and table row is one rule. Numbered rules keep their numbers.
 function rules(region) {
-  const items = region.split("\n").filter((line) => /^\s*([-*] |\d+\. )/.test(line));
-  const rows = region.split("\n").filter((line) => /^\|/.test(line) && !/^\|[\s:|-]+\|\s*$/.test(line));
+  const items = splitLines(region).filter((line) => /^\s*([-*] |\d+\. )/.test(line));
+  const rows = splitLines(region).filter((line) => /^\|/.test(line) && !/^\|[\s:|-]+\|\s*$/.test(line));
   const numbers = items.map((line) => line.match(/^\s*(\d+)\. /)?.[1]).filter(Boolean);
   return { count: items.length + rows.length, numbers: numbers.join(",") };
 }
@@ -102,7 +104,7 @@ function tokens(region, names) {
 // Lines that break the "rage targets the agent and the bugs" rule.
 export function toneProblems(body) {
   const problems = [];
-  for (const line of body.split("\n")) {
+  for (const line of splitLines(body)) {
     if (INSULT.test(line)) problems.push(`insult "${line.match(INSULT)[0]}": ${line.trim()}`);
     else if (PROFANE.test(line) && PERSON.test(line)) {
       problems.push(`profanity next to a person ("${line.match(PERSON)[0]}"): ${line.trim()}`);
@@ -117,7 +119,7 @@ function checkGlossary() {
   if (files.length === 0) problems.push("pstack/skills/rageprompt/glossary has no domain files");
   for (const name of files) {
     const body = readFileSync(join(GLOSSARY, name), "utf8");
-    const rows = body.split("\n").filter((line) => /^\|/.test(line));
+    const rows = splitLines(body).filter((line) => /^\|/.test(line));
     const header = rows[0]?.split("|").slice(1, -1).map((cell) => cell.trim().toLowerCase());
     if (header?.join(",") !== "term,yell,ask,obliges,evidence") {
       problems.push(`glossary/${name}: the first table header must be | term | yell | ask | obliges | evidence |`);
@@ -200,7 +202,7 @@ export function voice(skill) {
   const lines = [...calm.lines];
   for (const { start, end, body } of swaps.sort((a, b) => b.start - a.start)) {
     const tail = end < lines.length ? [""] : [];
-    lines.splice(start, end - start, "", ...body.split("\n"), ...tail);
+    lines.splice(start, end - start, "", ...splitLines(body), ...tail);
   }
   return lines.join("\n").replace(/\n*$/, "\n");
 }

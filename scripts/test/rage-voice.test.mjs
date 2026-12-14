@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -78,5 +80,52 @@ test("every rage skill keeps the calm frontmatter, title, and unvoiced sections 
       assert.equal(slice(after, after.found.get(key)), slice(before, range), `${skill}: ${key} changed`);
     }
     assert.ok(voice(skill).includes(FOOTER), `${skill}: footer missing`);
+  }
+});
+
+// A Windows checkout with core.autocrlf=true hands the checker CRLF files, sometimes mixed with LF.
+// Line endings are not content: every region, overlay, and verdict must match the LF original.
+const crlf = (text) => text.replace(/\r?\n/g, "\r\n");
+const mixed = (text, seed) => {
+  let state = seed;
+  return text.replace(/\r?\n/g, () => ((state = (state * 1103515245 + 12345) % 2 ** 31) & 1024 ? "\r\n" : "\n"));
+};
+
+test("CRLF checkouts pass the voice check like LF ones", () => {
+  for (const skill of names) {
+    assert.deepEqual(checkSkill(skill, crlf(calm(skill)), crlf(overlay(skill)), names), [], `${skill}: CRLF failed`);
+  }
+});
+
+test("the voice check passes on a CRLF copy of the repo, glossary included", () => {
+  const copy = mkdtempSync(join(tmpdir(), "rage-crlf-"));
+  try {
+    for (const dir of ["pstack", "rage", "scripts"]) cpSync(join(ROOT, dir), join(copy, dir), { recursive: true });
+    const glossary = join(copy, "pstack", "skills", "rageprompt", "glossary");
+    const files = [
+      ...[...names].map((skill) => join(copy, "pstack", "skills", skill, "SKILL.md")),
+      ...[...names].map((skill) => join(copy, "rage", "overlays", `${skill}.md`)),
+      ...readdirSync(glossary).map((name) => join(glossary, name)),
+    ];
+    for (const file of files) writeFileSync(file, crlf(readFileSync(file, "utf8")));
+    const run = spawnSync(process.execPath, [join(copy, "scripts", "rage-voice.mjs"), "check"], { encoding: "utf8" });
+    assert.equal(run.status, 0, run.stdout);
+    assert.match(run.stdout, /61 skills voiced, 0 problems/);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test("line endings never change regions, overlays, or verdicts (property, 20 seeds per skill)", () => {
+  for (const skill of names) {
+    const lf = { regions: regions(calm(skill)), overlay: parseOverlay(overlay(skill)) };
+    const broken = overlay(skill).replace(/[A-Z]{3,}/g, (word) => word.toLowerCase()).replace(/^- /m, "");
+    const want = checkSkill(skill, calm(skill), broken, names);
+    for (let seed = 1; seed <= 20; seed++) {
+      const ending = (text) => mixed(text, seed * 7919 + skill.length);
+      assert.deepEqual(regions(ending(calm(skill))), lf.regions, `${skill} seed ${seed}: regions`);
+      assert.deepEqual(parseOverlay(ending(overlay(skill))), lf.overlay, `${skill} seed ${seed}: overlay`);
+      assert.deepEqual(checkSkill(skill, ending(calm(skill)), ending(broken), names), want, `${skill} seed ${seed}: verdict`);
+    }
   }
 });
