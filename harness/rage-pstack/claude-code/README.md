@@ -1,0 +1,23 @@
+# rage-pstack
+
+pstack, yelled. same skills. same principles. same playbooks. same gates. the voice changed. the bar didn't.
+
+this is [poteto](https://x.com/poteto)'s [pstack](https://github.com/cursor/plugins/tree/main/pstack) with every skill's opener and core rules rewritten in the "rageprompt like a super overlord" voice: lowercase, impatient, profane, and every line still carries a real instruction. the rage is aimed at the agent and the bugs, never at a person. what the agent writes for people (replies, PRs, commits, docs) still follows pstack's unslop and technical-writing rules.
+
+all the skill logic below each opener is pstack's, byte for byte. the full readme, the calm-vs-rage comparison, and the mode switch live at [github.com/mingleiw/rage-pstack](https://github.com/mingleiw/rage-pstack).
+
+## start
+
+```
+/rage-pstack:setup-pstack
+/rage-pstack:poteto-mode <your task>
+/rage-pstack:rageprompt <your task>
+```
+
+claude code prefixes plugin commands, so every `/<skill>` in the skills and the guide is `/rage-pstack:<skill>` here. where they say `/pstack:<skill>`, read `/rage-pstack:<skill>`.
+
+`/rageprompt` turns a task into an overlord swarm plan and runs it: megacook N versions in parallel and keep the best, grief it with fuzzing until something breaks and save every failure as a repro seed, prove the invariants or produce a counterexample, turn every bug into a regression test, and verify on the real artifact before anyone says "done".
+
+## credit
+
+pstack is by Lauren Tan ([poteto](https://x.com/poteto)), MIT licensed, from [cursor/plugins](https://github.com/cursor/plugins). the rage voice is a fork. send bugs in the rules upstream, and bugs in the voice to the fork.

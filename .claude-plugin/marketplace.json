@@ -1,8 +1,7 @@
 {
-  "name": "cursor-plugins",
+  "name": "rage-pstack",
   "owner": {
-    "name": "Cursor",
-    "email": "plugins@cursor.com"
+    "name": "mingleiw"
   },
   "plugins": [
     {
@@ -14,6 +13,11 @@
       "name": "pstack",
       "source": "./harness/pstack/claude-code",
       "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence."
+    },
+    {
+      "name": "rage-pstack",
+      "source": "./harness/rage-pstack/claude-code",
+      "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt."
     }
   ]
 }

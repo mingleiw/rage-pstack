@@ -1,0 +1,4 @@
+@@ head b1aaf3efda77
+catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and make them UNDERSTAND each change, not just where it stands. then lay out EVERY call waiting on them, so they can make it from your reply ALONE. notifications and subagent results are NOT their messages. assume the user remembers their last message and nothing after it.
+
+use [`/bro`](../bro/SKILL.md)'s voice, not its task. and that voice is calm, because the reply is for a person: plain words, short sentences, no jargon, one person catching up another. say what changed for the user, not how you did it. "the tests pass", not "CI is green". leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. call each PR, branch, or agent by a name the user would know, NOT a label you invented. a fact that needs context gets the context or gets CUT.
