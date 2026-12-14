@@ -43,7 +43,15 @@ scripts/pstack-voice.sh calm     # enable pstack, disable rage-pstack
 scripts/pstack-voice.sh status   # print which voice is on
 ```
 
-The switch reads the current state and changes only what differs, so rerunning it is safe. Start a new session after you switch, because a running session keeps the skills it already loaded.
+The script is in a clone of this repository. Without a clone, use the same commands it runs:
+
+```bash
+claude plugin install pstack@rage-pstack      # once, to have both voices
+claude plugin disable pstack@rage-pstack && claude plugin enable rage-pstack@rage-pstack   # rage
+claude plugin disable rage-pstack@rage-pstack && claude plugin enable pstack@rage-pstack   # calm
+```
+
+The script reads the current state and changes only what differs, so rerunning it is safe. The raw `enable` and `disable` commands fail if the plugin is already in that state. Start a new session after you switch, because a running session keeps the skills it already loaded.
 
 ## One source of truth, two voices
 
@@ -97,7 +105,7 @@ Both versions carry the same rules: verify against the real artifact, proxies do
 4. **bugs into tests**: every bug becomes a regression test that fails before the fix and passes after it.
 5. **verify**: the done check runs on the real artifact and its output is pasted. Without that output the task is not done.
 
-Say "plan only" to get the prompt without running it. In rage-pstack the prompt is written from the glossary's `yell` column, and in calm pstack from its `ask` column.
+The report has one row per gate, with its status and its artifact. Only you can waive a gate, and a gate the agent skipped on its own counts as failed. Say "plan only" to get the prompt without running it. In rage-pstack the prompt is written from the glossary's `yell` column, and in calm pstack from its `ask` column.
 
 ### Words to yell at the swarm
 
