@@ -1,3 +1,129 @@
+# rage-pstack
+
+pstack's rules, yelled.
+
+rage-pstack is a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack), the agent skill pack by Lauren Tan ([poteto](https://x.com/poteto)). It keeps every pstack skill, principle, playbook, and gate. It rewrites the opener and core rules of every skill in the voice of poteto's ["rageprompt like a super overlord"](https://x.com/poteto/status/2131783153215766591) post: lowercase, impatient, profane, and still an instruction on every line. The rage is the delivery. The rigor underneath is pstack's, unchanged.
+
+The rage is aimed at the agent and at the bugs. It is never aimed at a person. A check in CI rejects insults and profanity that sits next to a word for a person. What the agent writes for people, such as replies, PRs, commit messages, and docs, still follows pstack's unslop and technical-writing rules.
+
+It also adds one skill, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), and a glossary of words to yell at a swarm.
+
+## Credit
+
+pstack is by Lauren Tan, MIT licensed, and lives in [cursor/plugins](https://github.com/cursor/plugins). This fork keeps the upstream [LICENSE](pstack/LICENSE) and attribution, and every rage skill names pstack as its source. Report a bug in a rule upstream. Report a bug in the voice here.
+
+## Install
+
+In Claude Code:
+
+```bash
+/plugin marketplace add mingleiw/rage-pstack
+/plugin install rage-pstack@rage-pstack
+```
+
+Then start with:
+
+```bash
+/rage-pstack:setup-pstack
+/rage-pstack:poteto-mode <your task>
+/rage-pstack:rageprompt <your task>
+```
+
+Claude Code prefixes plugin commands, so every `/<skill>` in pstack's docs is `/rage-pstack:<skill>` here.
+
+Cursor installs `pstack/` directly, which is the calm voice. The rage voice is a Claude Code plugin only for now.
+
+## Pick a voice: calm or rage
+
+The marketplace ships two plugins built from the same source: `pstack` (calm) and `rage-pstack` (rage). Install either one, or switch between them:
+
+```bash
+scripts/pstack-voice.sh rage     # enable rage-pstack, disable pstack (installs it if missing)
+scripts/pstack-voice.sh calm     # enable pstack, disable rage-pstack
+scripts/pstack-voice.sh status   # print which voice is on
+```
+
+The switch reads the current state and changes only what differs, so rerunning it is safe. Start a new session after you switch, because a running session keeps the skills it already loaded.
+
+## One source of truth, two voices
+
+```mermaid
+flowchart LR
+  S["pstack/skills/*/SKILL.md<br/>rules, steps, playbooks<br/>(upstream, calm)"] --> G[generate-pstack-harness-trees.mjs]
+  G --> C["harness/pstack<br/>calm plugin"]
+  S --> V[rage-voice.mjs build]
+  O["rage/overlays/*.md<br/>opener + core rules, rage voice"] --> V
+  V --> G2[generate-pstack-harness-trees.mjs]
+  G2 --> R["harness/rage-pstack<br/>rage plugin"]
+```
+
+- `pstack/skills/` stays upstream's text, byte for byte, except for the new `rageprompt` skill. Every rule lives there once.
+- `rage/overlays/<skill>.md` replaces one skill's opener (the text between its title and its first `##` heading). For `poteto-mode` it also replaces the Non-negotiables and Autonomy sections. Everything else in the rage skill is the calm source: steps, phases, playbooks, agents, references, scripts, and the guide.
+- `node scripts/rage-voice.mjs check` runs in CI and fails when:
+  - a skill has no overlay
+  - upstream changed the calm text an overlay voices, because each overlay region stores a hash of its source
+  - a rule was dropped or added, because list items and table rows must match one for one and numbered rules keep their numbers
+  - a link, code span, slash command, routed skill name, or number from the calm text is missing
+  - an overlay never yells
+  - a line insults someone or aims profanity at a person
+  - a glossary row is incomplete
+- A test checks that every rage skill keeps the calm frontmatter, title, and unvoiced sections byte for byte, across all 61 skills.
+
+The voice rules for overlay authors are in [rage/VOICE.md](rage/VOICE.md).
+
+## Before and after: prove it works
+
+The calm source, `pstack/skills/principle-prove-it-works/SKILL.md`:
+
+> Verify every output by checking the real thing directly: run the feature, read the actual value, inspect the diff. Proxies (file mtimes, self-reports, cached output, "it compiles") do not count. When a check fails, suspect the observation method before the system.
+>
+> Script the check when you can. A deterministic script that reruns the comparison beats a one-time look. Keep its output where the human can see it, and commit it only when the trail must be auditable later.
+
+The rage overlay, `rage/overlays/principle-prove-it-works.md`:
+
+> you said "it works." it didn't crash. THAT IS NOT THE SAME THING. verify every output against the REAL THING: run the feature, read the actual value, inspect the diff. proxies (file mtimes, self-reports, cached output, "it compiles") count for NOTHING. a check failed? suspect your observation method BEFORE the system.
+>
+> SCRIPT THE CHECK when you can. a deterministic script that reruns the comparison beats a one-time look. keep its output where the human can see it, and commit it only when the trail has to be auditable later.
+
+Both versions carry the same rules: verify against the real artifact, proxies don't count, suspect the observation method first, script the check, and commit the trail only when it must be auditable.
+
+## `/rageprompt`
+
+`/rageprompt <task>` turns one task into a swarm plan with five gates, writes it as one prompt, and runs it:
+
+1. **megacook**: N candidates (2 to 5, default 3) build the task in parallel against a scorecard written before they start. The plan keeps the best one and grafts in what a losing candidate did better.
+2. **grief**: fuzz, property-test, or inject faults until something fails. Every failure is saved as a repro seed, and no seed is deleted.
+3. **prove**: each invariant is written so a check can falsify it. It ends proven, or broken by a counterexample.
+4. **bugs into tests**: every bug becomes a regression test that fails before the fix and passes after it.
+5. **verify**: the done check runs on the real artifact and its output is pasted. Without that output the task is not done.
+
+Say "plan only" to get the prompt without running it. In rage-pstack the prompt is written from the glossary's `yell` column, and in calm pstack from its `ask` column.
+
+### Words to yell at the swarm
+
+[`pstack/skills/rageprompt/glossary/`](pstack/skills/rageprompt/glossary/README.md) holds one table per domain. Every term has five cells: the term, the yell, the calm ask, what the term obliges the swarm to do, and the evidence that proves it did. A word with no obligation is noise.
+
+- [debugging and reliability](pstack/skills/rageprompt/glossary/debugging-reliability.md): root cause, repro seed, regression test, property test, invariant, counterexample, silent failure, statechart, race condition, idempotent, fault injection, blast radius, ablation, empirical verification
+- [performance](pstack/skills/rageprompt/glossary/performance.md): baseline, noise floor, limiter, flame graph, tail latency
+
+To add a domain, add `<domain>.md` with the same five-column table and link it from the glossary README. CI checks the format.
+
+## Keep the fork in sync with upstream
+
+```bash
+git remote add upstream https://github.com/cursor/plugins   # once
+git fetch upstream && git merge upstream/main
+node scripts/generate-pstack-harness-trees.mjs
+node scripts/rage-voice.mjs check     # names each skill whose calm text changed
+node scripts/rage-voice.mjs scaffold <skill>   # prints the new calm text and its hash
+# re-voice the overlay, paste the new hash, then:
+node scripts/rage-voice.mjs build
+```
+
+---
+
+_Everything below this line is the upstream [cursor/plugins](https://github.com/cursor/plugins) README._
+
 # Cursor plugins
 
 Official Cursor plugins for popular developer tools, frameworks, and SaaS products. Each plugin is a standalone directory at the repository root with its own `.cursor-plugin/plugin.json` manifest.
