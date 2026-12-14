@@ -62,9 +62,17 @@ function walk(dir) {
   });
 }
 
+// core.autocrlf=true checks out text (no NUL byte) as CRLF, sources and committed tree alike, so every read drops the CR.
 function file(path) {
-  return { bytes: readFileSync(path), executable: (statSync(path).mode & 0o111) !== 0 };
+  const bytes = readFileSync(path);
+  const crlf = !bytes.includes(0) && bytes.includes("\r\n");
+  return {
+    bytes: crlf ? Buffer.from(bytes.toString("latin1").replaceAll("\r\n", "\n"), "latin1") : bytes,
+    executable: (statSync(path).mode & 0o111) !== 0,
+  };
 }
+
+const read = (path) => file(path).bytes.toString("utf8");
 
 const skills = readdirSync(SKILLS).filter((name) => existsSync(join(SKILLS, name, "SKILL.md")));
 
@@ -77,11 +85,11 @@ function classify(skill) {
     [...line.matchAll(route)].some(({ groups }) => !linksToSkill(line, groups.bold ?? groups.command));
   const usesCursorNames = new Set();
   for (const path of walk(dir).filter((path) => path.endsWith(".md"))) {
-    const text = readFileSync(path, "utf8");
+    const text = read(path);
     for (const term of TERMS) if (term.re.test(text)) usesCursorNames.add(term.key);
     if (text.split("\n").some(namesBareSkill)) usesCursorNames.add(ROUTE_KEY);
   }
-  const text = readFileSync(join(dir, "SKILL.md"), "utf8");
+  const text = read(join(dir, "SKILL.md"));
   const wrap = usesCursorNames.size > 0 && /^# /m.test(text);
   return { usesCursorNames, wrap };
 }
@@ -93,12 +101,12 @@ for (const [skill, { usesCursorNames, wrap }] of classes) {
   if (usesCursorNames.size > 0 && !wrap) problems.push(`skills/${skill}/SKILL.md uses Cursor names but has no H1`);
   for (const key of usesCursorNames) users.set(key, [...(users.get(key) ?? []), skill]);
   // Cursor runs a skill by its folder name and Claude Code lists it by its frontmatter `name`, so the two must match. The Agent Skills spec limits both to SKILL_NAME.
-  const frontmatter = readFileSync(join(SKILLS, skill, "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+  const frontmatter = read(join(SKILLS, skill, "SKILL.md")).match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
   const name = frontmatter.match(/^name:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
   if (name !== skill) problems.push(`skills/${skill}/SKILL.md has name ${JSON.stringify(name ?? "")}, not its folder name ${skill}`);
   if (!SKILL_NAME.test(skill) || skill.length > 64) problems.push(`skills/${skill} is not lowercase words joined by hyphens, at most 64 characters`);
 }
-const adapter = readFileSync(join(PSTACK, ADAPTER), "utf8");
+const adapter = read(join(PSTACK, ADAPTER));
 for (const [key, using] of users) {
   if (!adapter.includes(key)) problems.push(`Claude Code adapter has no row for ${key}, used by ${using.join(", ")}`);
 }
