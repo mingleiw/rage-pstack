@@ -1,5 +1,7 @@
 # rage-pstack
 
+![The same pstack rule side by side: calm on the left, rage on the right](rage/assets/rage-pstack.png)
+
 pstack's rules, yelled.
 
 rage-pstack is a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack), the agent skill pack by Lauren Tan ([poteto](https://x.com/poteto)). It keeps every pstack skill, principle, playbook, and gate. It rewrites the opener and core rules of every skill in the voice of poteto's ["rageprompt like a super overlord"](https://x.com/poteto/status/2131783153215766591) post: lowercase, impatient, profane, and still an instruction on every line. The rage is the delivery. The rigor underneath is pstack's, unchanged.
