@@ -26,7 +26,7 @@ pstack is by Lauren Tan, MIT licensed, and lives in [cursor/plugins](https://git
 In Claude Code:
 
 ```bash
-/plugin marketplace add mingleiw/plugins
+/plugin marketplace add mingleiw/rage-pstack
 /plugin install rage-pstack@rage-pstack
 ```
 
@@ -125,16 +125,16 @@ The report has one row per gate, with its status and its artifact. Only you can 
 
 To add a domain, add `<domain>.md` with the same five-column table and link it from the glossary README. CI checks the format.
 
-## Keep the fork in sync with upstream
+## Keep in sync with upstream
+
+This repository started as a snapshot of [cursor/plugins at `0a7e681`](https://github.com/cursor/plugins/tree/0a7e681e52d45436846fd182ca728e7d5b5f7435), so it shares no git history with upstream. `rage/UPSTREAM` holds the upstream commit it was last synced from.
 
 ```bash
-git remote add upstream https://github.com/cursor/plugins   # once
-git fetch upstream && git merge upstream/main
-node scripts/generate-pstack-harness-trees.mjs
-node scripts/rage-voice.mjs check     # names each skill whose calm text changed
-node scripts/rage-voice.mjs scaffold <skill>   # prints the new calm text and its hash
-# re-voice the overlay, paste the new hash, then:
+scripts/sync-upstream.sh            # applies upstream's changes since rage/UPSTREAM, rebuilds both trees, runs the voice check
+node scripts/rage-voice.mjs scaffold <skill>   # for each skill the check names: prints the new calm text and its hash
+# re-voice that overlay, paste the new hash, then:
 node scripts/rage-voice.mjs build
+git commit -am "chore: sync upstream pstack"
 ```
 
 ---
