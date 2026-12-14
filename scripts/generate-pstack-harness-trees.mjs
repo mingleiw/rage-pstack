@@ -5,18 +5,20 @@ import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PSTACK = join(ROOT, "pstack");
+// rage-pstack renders a second tree from a voiced copy of pstack/ (see scripts/rage-voice.mjs). Unset, these keep the upstream behavior.
+const PSTACK = process.env.PSTACK_SOURCE ?? join(ROOT, "pstack");
 const SKILLS = join(PSTACK, "skills");
 // Outside pstack/ so Cursor, which copies the whole plugin folder, does not install this tree too.
-const OUT = join(ROOT, "harness", "pstack");
+const OUT = process.env.PSTACK_OUT ?? join(ROOT, "harness", "pstack");
+const NAME = process.env.PSTACK_TREE_NAME ?? "pstack";
 const TREE = "claude-code";
 const ADAPTER = "docs/harness/claude-code.md";
 const GUIDE = "docs/guide";
 const MANIFESTS = ["plugin.json", ".claude-plugin/plugin.json"];
-const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
+const COMMAND = process.env.PSTACK_COMMAND ?? "node scripts/generate-pstack-harness-trees.mjs";
 const GITHUB = "https://github.com/cursor/plugins";
 const LINK = /\]\(([^)\s]+)\)/g;
-const README = `# pstack harness tree
+const README = `# ${NAME} harness tree
 
 This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, \`pstack/${ADAPTER}\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\`. Do not edit it by hand.
 
@@ -158,7 +160,7 @@ for (const [path, entry] of files) {
   if (!path.endsWith(".md")) continue;
   for (const [, href] of entry.bytes.toString("utf8").matchAll(LINK)) {
     const target = resolve(path, href);
-    if (target && !has(files, target)) dangling.push(`harness/pstack/${TREE}/${path} links to ${href}, which is not in the tree`);
+    if (target && !has(files, target)) dangling.push(`harness/${NAME}/${TREE}/${path} links to ${href}, which is not in the tree`);
   }
 }
 for (const link of dangling) console.log(`FAIL ${link}`);
@@ -170,12 +172,12 @@ if (process.argv.includes("--check")) {
     const [want, have] = [rendered.get(path), onDisk.get(path)];
     return !want || !have || !want.bytes.equals(have.bytes) || want.executable !== have.executable;
   });
-  for (const path of drifted.slice(0, 20)) console.log(`harness/pstack/${path}`);
+  for (const path of drifted.slice(0, 20)) console.log(`harness/${NAME}/${path}`);
   if (drifted.length > 0) {
-    console.log(`harness/pstack is out of date. Run \`${COMMAND}\` and commit the result.`);
+    console.log(`harness/${NAME} is out of date. Run \`${COMMAND}\` and commit the result.`);
     process.exit(1);
   }
-  console.log("harness/pstack is up to date.");
+  console.log(`harness/${NAME} is up to date.`);
 } else {
   rmSync(OUT, { recursive: true, force: true });
   for (const [path, { bytes, executable }] of rendered) {
