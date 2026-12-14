@@ -8,6 +8,15 @@ The rage is aimed at the agent and at the bugs. It is never aimed at a person. A
 
 It also adds one skill, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), and a glossary of words to yell at a swarm.
 
+## Why use it over pstack
+
+- **Everything pstack has.** Same skills, principles, playbooks, agents, and guide. A CI check fails the build when an upstream rule changes and its rage version hasn't caught up, so the rage voice can't silently fall behind.
+- **`/rageprompt`.** One command runs the whole rigor stack on a task: parallel builds, fuzzing, invariants, bugs into tests, and a real verify run. Every gate ends as a row in the report with its artifact. The agent can't quietly skip one; only you can waive it. This rule came from testing: the first end-to-end run skipped the parallel build and buried it in a note, so the skill now reports a skipped gate as failed.
+- **Works on Windows checkouts.** In upstream, a checkout with `core.autocrlf=true` turns the markdown files to CRLF, and the harness generator then fails its frontmatter check for every skill. This fork fixes that and its own voice checker, with tests. Both fixes were found and made by `/rageprompt` runs on this repo.
+- **Calm when you want it.** Both voices ship from the same source, and one command switches between them. The rules underneath are identical.
+
+Not measured yet: whether the rage voice makes an agent follow the rules more often than the calm voice. To measure it, run the same task under both voices with `claude plugin eval` and compare which gates each one passes. Results are welcome as an issue or PR.
+
 ## Credit
 
 pstack is by Lauren Tan, MIT licensed, and lives in [cursor/plugins](https://github.com/cursor/plugins). This fork keeps the upstream [LICENSE](pstack/LICENSE) and attribution, and every rage skill names pstack as its source. Report a bug in a rule upstream. Report a bug in the voice here.
@@ -17,7 +26,7 @@ pstack is by Lauren Tan, MIT licensed, and lives in [cursor/plugins](https://git
 In Claude Code:
 
 ```bash
-/plugin marketplace add mingleiw/rage-pstack
+/plugin marketplace add mingleiw/plugins
 /plugin install rage-pstack@rage-pstack
 ```
 

@@ -4,7 +4,7 @@ pstack, yelled. same skills. same principles. same playbooks. same gates. the vo
 
 this is [poteto](https://x.com/poteto)'s [pstack](https://github.com/cursor/plugins/tree/main/pstack) with every skill's opener and core rules rewritten in the "rageprompt like a super overlord" voice: lowercase, impatient, profane, and every line still carries a real instruction. the rage is aimed at the agent and the bugs, never at a person. what the agent writes for people (replies, PRs, commits, docs) still follows pstack's unslop and technical-writing rules.
 
-all the skill logic below each opener is pstack's, byte for byte. the full readme, the calm-vs-rage comparison, and the mode switch live at [github.com/mingleiw/rage-pstack](https://github.com/mingleiw/rage-pstack).
+all the skill logic below each opener is pstack's, byte for byte. the full readme, the calm-vs-rage comparison, and the mode switch live at [github.com/mingleiw/plugins](https://github.com/mingleiw/plugins).
 
 ## start
 

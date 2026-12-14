@@ -1,7 +1,7 @@
 {
   "name": "rage-pstack",
   "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt.",
-  "homepage": "https://github.com/mingleiw/rage-pstack",
-  "repository": "https://github.com/mingleiw/rage-pstack",
+  "homepage": "https://github.com/mingleiw/plugins",
+  "repository": "https://github.com/mingleiw/plugins",
   "keywords": ["pstack", "rage-pstack", "rageprompt", "poteto-mode", "workflow", "principles", "subagents"]
 }
