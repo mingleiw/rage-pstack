@@ -1,0 +1,1 @@
+After we edit app.conf, loadConfig keeps returning the old values until we restart the server. I think parseConfig is choking on the file, it's probably the parser.

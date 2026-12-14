@@ -1,0 +1,1 @@
+Slugs look broken: "Crème Brûlée" becomes "cr-me-br-l-e", "a  --  b" gets a run of dashes, and titles with punctuation at the ends get leading and trailing dashes. Accented letters should keep their base letter.

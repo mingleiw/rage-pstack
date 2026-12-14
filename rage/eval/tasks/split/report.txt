@@ -1,0 +1,1 @@
+Splitting a $10.00 bill three ways only charges $9.99 in total, and other splits overcharge by a cent. Refunds go through the same function with a negative total. Shares have to add up exactly.

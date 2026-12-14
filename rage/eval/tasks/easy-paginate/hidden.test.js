@@ -1,0 +1,11 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { paginate } from "../src/paginate.js";
+const ten = [1,2,3,4,5,6,7,8,9,10];
+test("first page", () => assert.deepEqual(paginate(ten, 1, 3), { items: [1,2,3], page: 1, pages: 4, hasNext: true }));
+test("last partial page", () => assert.deepEqual(paginate(ten, 4, 3), { items: [10], page: 4, pages: 4, hasNext: false }));
+test("exact fit", () => assert.deepEqual(paginate(ten.slice(0,9), 3, 3), { items: [7,8,9], page: 3, pages: 3, hasNext: false }));
+test("beyond end", () => { const r = paginate(ten, 9, 3); assert.deepEqual(r.items, []); assert.equal(r.hasNext, false); assert.equal(r.pages, 4); });
+test("empty list", () => { const r = paginate([], 1, 5); assert.deepEqual(r.items, []); assert.equal(r.hasNext, false); });
+test("bad size rejects", () => assert.throws(() => paginate(ten, 1, 0)));
+test("page 0 rejects", () => assert.throws(() => paginate(ten, 0, 3)));

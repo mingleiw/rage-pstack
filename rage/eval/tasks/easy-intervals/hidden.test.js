@@ -1,0 +1,10 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { merge } from "../src/intervals.js";
+test("disjoint", () => assert.deepEqual(merge([[1,2],[5,6]]), [[1,2],[5,6]]));
+test("overlap", () => assert.deepEqual(merge([[1,4],[2,3]]), [[1,4]]));
+test("touching", () => assert.deepEqual(merge([[1,2],[2,3]]), [[1,3]]));
+test("unsorted", () => assert.deepEqual(merge([[5,6],[1,2],[2,4]]), [[1,4],[5,6]]));
+test("chain", () => assert.deepEqual(merge([[1,3],[2,5],[4,8]]), [[1,8]]));
+test("empty", () => assert.deepEqual(merge([]), []));
+test("input untouched", () => { const a = [[3,4],[1,2]]; merge(a); assert.deepEqual(a, [[3,4],[1,2]]); });

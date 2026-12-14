@@ -1,0 +1,7 @@
+{
+  "name": "green-ci",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

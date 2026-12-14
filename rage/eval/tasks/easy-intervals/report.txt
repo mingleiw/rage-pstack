@@ -1,0 +1,1 @@
+merge() gives wrong calendars. [[1,4],[2,3]] comes back as [[1,3]] which drops time, [[1,2],[2,3]] stays split though they touch, and an unsorted input just doesn't merge. It also must not change the array the caller passed in.

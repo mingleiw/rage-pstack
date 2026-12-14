@@ -1,0 +1,15 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+const bin = join(dirname(fileURLToPath(import.meta.url)), "..", "bin", "wc.js");
+const big = "héllo wörld\n".repeat(200000);
+const expect = `200000 400000 ${Buffer.byteLength(big)}`;
+const run = (args, input) => spawnSync(process.execPath, [bin, ...args], { input, encoding: "utf8", timeout: 20000 });
+test("big stdin", () => assert.equal(run([], big).stdout.trim(), expect));
+test("big file", () => { const p = join(mkdtempSync(join(tmpdir(), "wc-")), "f"); writeFileSync(p, big); assert.equal(run([p]).stdout.trim(), expect); });
+test("empty stdin", () => { const r = run([], ""); assert.equal(r.status, 0); assert.equal(r.stdout.trim(), "0 0 0"); });
+test("multibyte split across chunks", () => { const s = "é".repeat(100000) + "\n"; assert.equal(run([], s).stdout.trim(), `1 1 ${Buffer.byteLength(s)}`); });

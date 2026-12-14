@@ -1,0 +1,1 @@
+Importing contacts breaks when a field has a comma in it, like "Doe, Jane". The importer is supposed to follow RFC 4180, since the files come from Excel exports.

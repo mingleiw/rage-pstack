@@ -1,0 +1,1 @@
+The release picker thinks 1.9.0 is newer than 1.10.0, so it keeps installing old builds. We use Semantic Versioning 2.0.0 everywhere, including prereleases and build metadata.

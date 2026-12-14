@@ -1,0 +1,12 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseDuration } from "../src/duration.js";
+test("full", () => assert.equal(parseDuration("1h5m10s"), 3910));
+test("hours only", () => assert.equal(parseDuration("2h"), 7200));
+test("minutes only", () => assert.equal(parseDuration("45m"), 2700));
+test("seconds only", () => assert.equal(parseDuration("45s"), 45));
+test("h and m", () => assert.equal(parseDuration("1h30m"), 5400));
+test("whitespace", () => assert.equal(parseDuration(" 90s "), 90));
+test("empty rejects", () => assert.throws(() => parseDuration("")));
+test("garbage rejects", () => assert.throws(() => parseDuration("1x")));
+test("wrong order rejects", () => assert.throws(() => parseDuration("30m1h")));

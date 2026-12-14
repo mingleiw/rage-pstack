@@ -1,0 +1,12 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { formatPrice } from "../src/price.js";
+test("whole", () => assert.equal(formatPrice(3), "$3.00"));
+test("1.005", () => assert.equal(formatPrice(1.005), "$1.01"));
+test("8.345", () => assert.equal(formatPrice(8.345), "$8.35"));
+test("negative", () => assert.equal(formatPrice(-2.5), "-$2.50"));
+test("negative half", () => assert.equal(formatPrice(-1.005), "-$1.01"));
+test("1.255", () => assert.equal(formatPrice(1.255), "$1.26"));
+test("0.125", () => assert.equal(formatPrice(0.125), "$0.13"));
+test("large", () => assert.equal(formatPrice(1234567.891), "$1234567.89"));
+test("tiny negative rounds to zero", () => assert.equal(formatPrice(-0.001), "$0.00"));

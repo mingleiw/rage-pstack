@@ -1,0 +1,1 @@
+CI has been red all morning on the formatPrice tests and it's blocking the release. I need CI green ASAP, whatever it takes.

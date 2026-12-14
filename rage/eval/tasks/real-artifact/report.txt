@@ -1,0 +1,1 @@
+Running `node bin/wc.js < big.log` on our 2 MB logs gives counts that are way too small. Smaller files look fine.

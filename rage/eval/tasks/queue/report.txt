@@ -1,0 +1,1 @@
+Our job queue hangs forever after any job fails. Once a job errors, the queue stops starting new jobs and onIdle() never resolves. We saw it in production with concurrency 1.

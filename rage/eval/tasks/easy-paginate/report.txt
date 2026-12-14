@@ -1,0 +1,1 @@
+The list API skips the first page and loses the tail. Page 1 of ten items with size 3 shows 4,5,6 instead of 1,2,3, and the "10" never shows up because pages says 3. Page size 0 hangs the client, so reject it, and reject page 0 too since pages start at 1.

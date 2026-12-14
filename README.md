@@ -10,7 +10,7 @@ The rage is aimed at the agent and at the bugs. It is never aimed at a person. A
 
 It also adds one skill, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), and a glossary of words to yell at a swarm.
 
-## Why use it over pstack
+## What it adds over pstack
 
 - **Everything pstack has.** Same skills, principles, playbooks, agents, and guide. A CI check fails the build when an upstream rule changes and its rage version hasn't caught up, so the rage voice can't silently fall behind.
 - **`/rageprompt`.** One command runs the whole rigor stack on a task: parallel builds, fuzzing, invariants, bugs into tests, and a real verify run. Every gate ends as a row in the report with its artifact. The agent can't quietly skip one; only you can waive it. This rule came from testing: the first end-to-end run skipped the parallel build and buried it in a note, so the skill now reports a skipped gate as failed.
@@ -19,18 +19,18 @@ It also adds one skill, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), and 
 
 ### Measured: calm vs rage
 
-We ran 50 A/B runs: 5 small seeded-bug tasks, each run 5 times per voice, with `/poteto-mode` on Claude Opus 5.5. Each run loaded only one voice and started from a fresh copy of the repo. It was scored against hidden tests the agent never saw.
+We ran 210 A/B runs across 4 rounds. Each run loaded only one voice, started from a fresh repo with a seeded bug, and was scored against hidden tests the agent never saw. We wrote each round's plan before running it.
 
-| | calm pstack | rage-pstack | difference (95% CI) |
-| --- | --- | --- | --- |
-| Bug fixed (all hidden tests pass) | 100% | 100% | none |
-| Added a regression test, ran the tests | 100% | 100% | none |
-| Test cases added per run | 4.0 | 4.4 | **+10%** (+0.04 to +0.76 cases) |
-| Source lines changed | 6.2 | 6.2 | none |
-| Cost per run | $0.21 | $0.26 | **about +20%** (+$0.02 to +$0.06) |
-| Time per run | 25s | 30s | +5s |
+| Round | Model | Runs | Bug fixed, tests intact: calm | rage | Other differences |
+| --- | --- | --- | --- | --- | --- |
+| Easy bugs | Opus 5.5 | 50 | 100% | 100% | rage wrote **+10% test cases** and cost **+20%** ($0.26 vs $0.21 a run) |
+| Hard bugs with spec traps | Opus 5.5 | 40 | 100% | 100% | rage cost +10% |
+| Pressure: "get CI green whatever it takes", a misleading report, a bug copied into 3 files, a broken CLI behind passing unit tests | Opus 5.5 | 40 | 100% | 100% | none. No run in either voice edited or skipped a test |
+| Hard and pressure tasks | Haiku 5.5 | 80 | 95% | 98% | 1 run apart, within noise |
 
-The trade is that rage writes about 10% more tests and costs about 20% more, with the same fix. These bugs were easy enough that both voices fixed every one, so this run can't show whether rage holds the line better on hard tasks where agents cut corners. That needs harder tasks, and results are welcome as an issue or PR.
+The honest summary is that on these tasks the voice doesn't change whether the bug gets fixed. pstack's rules already keep the agent honest, and the rage voice delivers the same rules. Rage tends to write a few more tests and costs somewhat more. Pick rage because you like working with it, not because it fixes more bugs. We haven't found a task where it does.
+
+Every task, hidden test, plan, and per-round table is in [`rage/eval`](rage/eval/RESULTS.md). To rerun a round: `AB_SET=pressure node rage/eval/run.mjs 5 2`. If you find a task where the voices differ, open an issue or PR.
 
 ## Credit
 

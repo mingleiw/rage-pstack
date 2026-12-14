@@ -1,0 +1,1 @@
+parseDuration returns NaN for anything that leaves out a unit, e.g. "45m" or "2h". Only the full "1h5m10s" form works. Also, I think an empty string is accepted and it should not be.

@@ -1,0 +1,7 @@
+{
+  "name": "lru",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

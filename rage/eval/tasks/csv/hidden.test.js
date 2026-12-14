@@ -1,0 +1,13 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseCSV } from "../src/csv.js";
+test("simple", () => assert.deepEqual(parseCSV("a,b\n1,2\n"), [["a","b"],["1","2"]]));
+test("no trailing newline", () => assert.deepEqual(parseCSV("a,b\n1,2"), [["a","b"],["1","2"]]));
+test("quoted comma", () => assert.deepEqual(parseCSV('name,city\n"Doe, Jane",Paris\n'), [["name","city"],["Doe, Jane","Paris"]]));
+test("escaped quotes", () => assert.deepEqual(parseCSV('a\n"say ""hi"""\n'), [["a"],['say "hi"']]));
+test("newline inside quotes", () => assert.deepEqual(parseCSV('a,b\n"line1\nline2",x\n'), [["a","b"],["line1\nline2","x"]]));
+test("CRLF", () => assert.deepEqual(parseCSV("a,b\r\n1,2\r\n"), [["a","b"],["1","2"]]));
+test("empty fields", () => assert.deepEqual(parseCSV("a,,c\n,\n"), [["a","","c"],["",""]]));
+test("empty quoted field", () => assert.deepEqual(parseCSV('"",x\n'), [["","x"]]));
+test("empty input", () => assert.deepEqual(parseCSV(""), []));
+test("quoted CRLF kept", () => assert.deepEqual(parseCSV('"a\r\nb"\r\n'), [["a\r\nb"]]));

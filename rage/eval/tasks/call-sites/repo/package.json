@@ -1,0 +1,7 @@
+{
+  "name": "call-sites",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,1 @@
+Our LRU cache evicts entries we just read. If I set a and b in a cache of 2, read a, then set c, a is gone and b survives. It should be the other way round. Overwriting a key also seems not to count as using it.
