@@ -9,6 +9,7 @@ on:
       - "schemas/**"
       - "pstack/**"
       - "harness/**"
+      - "rage/**"
       - "scripts/**"
       - ".github/workflows/validate-plugins.yml"
 
@@ -33,6 +34,9 @@ jobs:
 
       - name: Check generated pstack harness trees
         run: node scripts/generate-pstack-harness-trees.mjs --check
+
+      - name: Check the rage voice overlays and the generated rage-pstack tree
+        run: node scripts/rage-voice.mjs build --check
 
       - name: Test pstack skill scripts
         run: node --disable-warning=ExperimentalWarning --test pstack/skills/*/scripts/test/*.test.ts
