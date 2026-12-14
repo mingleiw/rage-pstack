@@ -13,9 +13,9 @@
 
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,6 +25,8 @@ const RAGE = join(ROOT, "rage");
 const OVERLAYS = join(RAGE, "overlays");
 const GLOSSARY = join(SKILLS, "rageprompt", "glossary");
 const OUT = join(ROOT, "harness", "rage-pstack");
+// Cursor installs a plugin folder as it is, with no adapter lines, so it gets the voiced copy of pstack/ itself.
+const CURSOR_OUT = join(ROOT, "harness", "rage-pstack-cursor");
 
 export const FOOTER =
   "_rage voice: the yelling is aimed at you and at the bugs. it never changes how you write for people. " +
@@ -207,6 +209,45 @@ export function voice(skill) {
   return lines.join("\n").replace(/\n*$/, "\n");
 }
 
+function files(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true })
+    .map((name) => join(dir, name))
+    .filter((path) => statSync(path).isFile() && !/(^|\/)(node_modules|\.DS_Store)(\/|$)/.test(relative(dir, path)));
+}
+
+// The same normalization the harness generator applies: a CRLF checkout must write the committed LF bytes.
+function bytes(path) {
+  const raw = readFileSync(path);
+  if (raw.includes(0) || !raw.includes("\r\n")) return raw;
+  return Buffer.from(raw.toString("latin1").replace(/\r\n/g, "\n"), "latin1");
+}
+
+// Writes `from` to `to`, or with checkOnly reports the files that differ. Returns true when `to` matches.
+function syncTree(from, to, checkOnly) {
+  const name = relative(ROOT, to);
+  if (!checkOnly) {
+    rmSync(to, { recursive: true, force: true });
+    for (const path of files(from)) {
+      const target = join(to, relative(from, path));
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, bytes(path));
+      chmodSync(target, statSync(path).mode & 0o111 ? 0o755 : 0o644);
+    }
+    console.log(`${name}: ${files(to).length} files`);
+    return true;
+  }
+  const want = new Map(files(from).map((path) => [relative(from, path), path]));
+  const have = new Map(files(to).map((path) => [relative(to, path), path]));
+  const drifted = [...new Set([...want.keys(), ...have.keys()])].sort().filter((path) => {
+    const [a, b] = [want.get(path), have.get(path)];
+    return !a || !b || !bytes(a).equals(bytes(b)) || Boolean(statSync(a).mode & 0o111) !== Boolean(statSync(b).mode & 0o111);
+  });
+  for (const path of drifted.slice(0, 20)) console.log(`${name}/${path}`);
+  console.log(drifted.length ? `${name} is out of date. Run \`node scripts/rage-voice.mjs build\` and commit the result.` : `${name} is up to date.`);
+  return drifted.length === 0;
+}
+
 function build(checkOnly) {
   const problems = check();
   for (const problem of problems) console.log(`FAIL ${problem}`);
@@ -220,6 +261,10 @@ function build(checkOnly) {
     const manifest = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
     const rage = JSON.parse(readFileSync(join(RAGE, "plugin.json"), "utf8"));
     writeFileSync(join(source, "plugin.json"), `${JSON.stringify({ ...manifest, ...rage, version: manifest.version }, null, 2)}\n`);
+    const cursorManifest = JSON.parse(readFileSync(join(PSTACK, ".cursor-plugin", "plugin.json"), "utf8"));
+    const merged = { ...cursorManifest, ...rage, version: cursorManifest.version, displayName: rage.name };
+    writeFileSync(join(source, ".cursor-plugin", "plugin.json"), `${JSON.stringify(merged, null, 2)}\n`);
+    const cursorOk = syncTree(source, CURSOR_OUT, checkOnly);
     const run = spawnSync(process.execPath, [join(ROOT, "scripts", "generate-pstack-harness-trees.mjs"), ...(checkOnly ? ["--check"] : [])], {
       stdio: "inherit",
       env: {
@@ -230,7 +275,7 @@ function build(checkOnly) {
         PSTACK_COMMAND: "node scripts/rage-voice.mjs build",
       },
     });
-    process.exitCode = run.status ?? 1;
+    process.exitCode = run.status || (cursorOk ? 0 : 1);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

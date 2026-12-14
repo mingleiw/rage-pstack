@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Automate me
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
 you're turning the user's real working habits into a skill agents will ACTUALLY follow. the output is one `-mode` skill built for them (e.g. `jay-mode`, `priya-mode`), not a generic template with a name swapped in.
 

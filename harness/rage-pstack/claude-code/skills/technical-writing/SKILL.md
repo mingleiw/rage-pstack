@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Technical writing
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
 write so a TIRED engineer understands on the FIRST read. and write it calm: the yelling is for you, not your readers.
 

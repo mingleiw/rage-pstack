@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # No prose
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
 audit the unstructured agent-facing text in scope. every rule that CAN be enforced becomes executable: code, types, lints, or tests. prose that survives has to PROVE its value under blinded ablation, or it goes.
 

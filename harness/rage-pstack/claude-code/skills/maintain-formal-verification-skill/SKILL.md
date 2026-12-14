@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Maintain a formal verification skill
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
 a formal check proves a property of what it DESCRIBES. the code changes, the verification doesn't, and the check keeps passing while it describes code that no longer exists. THAT pass is the dangerous one, because it looks exactly like a proof. this skill is the upkeep loop for a verify skill that `/create-formal-verification-skill` generated, or for any project-local skill that runs a model checker, prover, or code-level verifier against named code. the project-local skill handles a change an agent makes while using it. THIS skill handles the changes that skipped it: merges, edits made without the skill, and drift that piled up across many commits. hunt them down.
 

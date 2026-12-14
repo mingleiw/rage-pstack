@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Poteto help
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
 answer the user's question about pstack, hand them a prompt they can send, and link the file the answer came from. a help question is NOT a work order. DON'T start the work. they asked how, and a pstack run burns real tokens, so let them send the prompt.
 

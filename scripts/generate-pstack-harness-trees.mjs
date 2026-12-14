@@ -13,6 +13,11 @@ const OUT = process.env.PSTACK_OUT ?? join(ROOT, "harness", "pstack");
 const NAME = process.env.PSTACK_TREE_NAME ?? "pstack";
 const TREE = "claude-code";
 const ADAPTER = "docs/harness/claude-code.md";
+// Codex installs the same tree from the same marketplace, so the tree carries an adapter for each harness.
+const ADAPTERS = [
+  { harness: "Claude Code", path: ADAPTER },
+  { harness: "Codex", path: "docs/harness/codex.md" },
+];
 const GUIDE = "docs/guide";
 const MANIFESTS = ["plugin.json", ".claude-plugin/plugin.json"];
 const COMMAND = process.env.PSTACK_COMMAND ?? "node scripts/generate-pstack-harness-trees.mjs";
@@ -20,9 +25,9 @@ const GITHUB = "https://github.com/cursor/plugins";
 const LINK = /\]\(([^)\s]+)\)/g;
 const README = `# ${NAME} harness tree
 
-This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, \`pstack/${ADAPTER}\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\`. Do not edit it by hand.
+This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, ${ADAPTERS.map(({ path }) => `\`pstack/${path}\``).join(", ")}, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\`. Do not edit it by hand.
 
-Cursor uses \`pstack/\` directly, and Claude Code installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
+Cursor uses \`pstack/\` directly, and Claude Code and Codex install \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
 
 After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
 `;
@@ -106,9 +111,11 @@ for (const [skill, { usesCursorNames, wrap }] of classes) {
   if (name !== skill) problems.push(`skills/${skill}/SKILL.md has name ${JSON.stringify(name ?? "")}, not its folder name ${skill}`);
   if (!SKILL_NAME.test(skill) || skill.length > 64) problems.push(`skills/${skill} is not lowercase words joined by hyphens, at most 64 characters`);
 }
-const adapter = read(join(PSTACK, ADAPTER));
-for (const [key, using] of users) {
-  if (!adapter.includes(key)) problems.push(`Claude Code adapter has no row for ${key}, used by ${using.join(", ")}`);
+for (const { harness, path } of ADAPTERS) {
+  const adapter = read(join(PSTACK, path));
+  for (const [key, using] of users) {
+    if (!adapter.includes(key)) problems.push(`${harness} adapter has no row for ${key}, used by ${using.join(", ")}`);
+  }
 }
 for (const problem of problems) console.log(`FAIL ${problem}`);
 if (problems.length > 0) process.exit(1);
@@ -131,13 +138,13 @@ function render() {
     ...walk(SKILLS),
     ...walk(join(PSTACK, "agents")),
     ...walk(join(PSTACK, GUIDE)),
-    join(PSTACK, ADAPTER),
+    ...ADAPTERS.map(({ path }) => join(PSTACK, path)),
     join(PSTACK, "README.md"),
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
   const line =
-    `In Claude Code, read [the Claude Code adapter](../../${ADAPTER}) once per session before you follow this skill. ` +
-    "It maps the Cursor names in pstack skills to Claude Code.";
+    ADAPTERS.map(({ harness, path }) => `In ${harness}, read [the ${harness} adapter](../../${path}) once per session before you follow this skill.`).join(" ") +
+    " Each maps the Cursor names in pstack skills to its harness.";
   for (const [skill, { wrap }] of classes) {
     const path = `skills/${skill}/SKILL.md`;
     const text = files.get(path).bytes.toString("utf8");

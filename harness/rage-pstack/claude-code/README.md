@@ -16,6 +16,8 @@ all the skill logic below each opener is pstack's, byte for byte. the full readm
 
 claude code prefixes plugin commands, so every `/<skill>` in the skills and the guide is `/rage-pstack:<skill>` here. where they say `/pstack:<skill>`, read `/rage-pstack:<skill>`.
 
+in codex, ask for a skill by name, such as "use the rage-pstack:rageprompt skill to fix X". in cursor, the commands have no prefix: `/setup-pstack`, `/poteto-mode`, `/rageprompt`. install instructions for all three: [github.com/mingleiw/rage-pstack](https://github.com/mingleiw/rage-pstack#install).
+
 `/rageprompt` turns a task into an overlord swarm plan and runs it: megacook N versions in parallel and keep the best, grief it with fuzzing until something breaks and save every failure as a repro seed, prove the invariants or produce a counterexample, turn every bug into a regression test, and verify on the real artifact before anyone says "done".
 
 ## credit

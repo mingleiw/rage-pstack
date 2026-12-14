@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rage-pstack",
+  "version": "0.15.51",
+  "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt.",
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/mingleiw/rage-pstack",
+  "repository": "https://github.com/mingleiw/rage-pstack",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "rage-pstack",
+    "rageprompt",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "subagents"
+  ]
+}

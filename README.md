@@ -25,7 +25,17 @@ pstack is by Lauren Tan, MIT licensed, and lives in [cursor/plugins](https://git
 
 ## Install
 
-In Claude Code:
+rage-pstack runs in Claude Code, Codex, and Cursor. All three get the same 61 skills and the same rage voice.
+
+| Harness | What it installs | Tested here |
+| --- | --- | --- |
+| Claude Code | [`harness/rage-pstack/claude-code`](harness/rage-pstack/claude-code) through [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Installed from GitHub, `/rage-pstack:rageprompt` run end to end |
+| Codex | The same tree, through the same marketplace file | Installed, all 61 skills in the model's prompt (`codex debug prompt-input`). No model run yet |
+| Cursor | [`harness/rage-pstack-cursor`](harness/rage-pstack-cursor) through [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json) | Passes the repository's Cursor schema check. Not run in Cursor yet |
+
+pstack's skills name Cursor tools such as `Task` and `AskQuestion`. The Claude Code and Codex tree adds one line to each skill that uses them, pointing at an adapter that maps those names: [Claude Code](pstack/docs/harness/claude-code.md), [Codex](pstack/docs/harness/codex.md). CI fails when a skill uses a Cursor name that either adapter has no row for.
+
+### Claude Code
 
 ```bash
 /plugin marketplace add mingleiw/rage-pstack
@@ -42,9 +52,32 @@ Then start with:
 
 Claude Code prefixes plugin commands, so every `/<skill>` in pstack's docs is `/rage-pstack:<skill>` here.
 
-Cursor installs `pstack/` directly, which is the calm voice. The rage voice is a Claude Code plugin only for now.
+### Codex
+
+```bash
+codex plugin marketplace add mingleiw/rage-pstack
+codex plugin add rage-pstack@rage-pstack
+```
+
+Start a new Codex session, then ask for a skill by name, such as "use the rage-pstack:rageprompt skill to fix the flaky date parser". Codex lists the skills as `rage-pstack:<skill>`. `setup-pstack` writes your model choices to `~/.codex/pstack-models.md`.
+
+### Cursor
+
+In the Cursor dashboard, open Settings, then Plugins, then Team Marketplaces, and import `https://github.com/mingleiw/rage-pstack`. Then install `rage-pstack` from that marketplace. Team Marketplaces need a Cursor plan that has them.
+
+Without one, copy the plugin folder into Cursor's local plugins folder and reload the window:
+
+```bash
+git clone --depth 1 https://github.com/mingleiw/rage-pstack /tmp/rage-pstack
+mkdir -p ~/.cursor/plugins/local
+cp -R /tmp/rage-pstack/harness/rage-pstack-cursor ~/.cursor/plugins/local/rage-pstack
+```
+
+Cursor runs the skills by their plain names: `/setup-pstack`, `/poteto-mode`, `/rageprompt`. Install either pstack or rage-pstack in Cursor, not both, because both define the same skill names.
 
 ## Pick a voice: calm or rage
+
+In Codex, switch with `codex plugin remove rage-pstack@rage-pstack` and `codex plugin add pstack@rage-pstack`, or the reverse. In Cursor, uninstall one and install the other. The rest of this section is for Claude Code.
 
 The marketplace ships two plugins built from the same source: `pstack` (calm) and `rage-pstack` (rage). Install either one, or switch between them:
 

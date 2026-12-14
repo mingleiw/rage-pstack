@@ -129,3 +129,38 @@ test("line endings never change regions, overlays, or verdicts (property, 20 see
     }
   }
 });
+
+test("each harness gets its plugin: Cursor a voiced pstack/ with no adapter lines, Claude Code and Codex one tree with both adapters", () => {
+  const cursor = join(ROOT, "harness", "rage-pstack-cursor");
+  const tree = join(ROOT, "harness", "rage-pstack", "claude-code");
+  const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+  assert.equal(json(join(cursor, ".cursor-plugin", "plugin.json")).name, "rage-pstack");
+  assert.equal(json(join(tree, ".claude-plugin", "plugin.json")).name, "rage-pstack");
+  const markets = [json(join(ROOT, ".cursor-plugin", "marketplace.json")), json(join(ROOT, ".claude-plugin", "marketplace.json"))];
+  assert.deepEqual(markets.map((m) => m.plugins.find((p) => p.name === "rage-pstack").source.replace(/^\.\//, "")), [
+    "harness/rage-pstack-cursor",
+    "harness/rage-pstack/claude-code",
+  ]);
+  for (const skill of names) {
+    const shipped = readFileSync(join(cursor, "skills", skill, "SKILL.md"), "utf8");
+    assert.equal(shipped, voice(skill), `${skill}: the Cursor tree is not the voiced skill`);
+    assert.doesNotMatch(shipped, /once per session before you follow this skill/, `${skill}: the Cursor tree carries an adapter line`);
+  }
+  for (const adapter of ["claude-code.md", "codex.md"]) readFileSync(join(tree, "docs", "harness", adapter));
+  const wrapped = readFileSync(join(tree, "skills", "poteto-mode", "SKILL.md"), "utf8");
+  assert.match(wrapped, /In Claude Code, read \[the Claude Code adapter\].*In Codex, read \[the Codex adapter\]\(\.\.\/\.\.\/docs\/harness\/codex\.md\)/);
+});
+
+test("the generator fails when the Codex adapter drops a row a skill needs", () => {
+  const copy = mkdtempSync(join(tmpdir(), "codex-adapter-"));
+  try {
+    for (const dir of ["pstack", "scripts"]) cpSync(join(ROOT, dir), join(copy, dir), { recursive: true });
+    const path = join(copy, "pstack", "docs", "harness", "codex.md");
+    writeFileSync(path, readFileSync(path, "utf8").replaceAll("cloud_base_branch", "base branch"));
+    const run = spawnSync(process.execPath, [join(copy, "scripts", "generate-pstack-harness-trees.mjs"), "--check"], { encoding: "utf8" });
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, /Codex adapter has no row for cloud_base_branch/);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+});

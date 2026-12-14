@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Create a formal verification skill
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
 a test checks the cases somebody THOUGHT to write. formal verification checks EVERY case in a stated scope: every order of steps in a model, every input up to a bound, or every input. find the part of this repo where that matters most, verify ONE property of it, and leave a project-local skill so the next agent can check a change against that property. write that skill for an agent that reads it cold, mid-change, and has never seen your work. the user must be able to TRUST the result and act on it without learning the verification language. if reading the result takes TLA+, you're not done.
 

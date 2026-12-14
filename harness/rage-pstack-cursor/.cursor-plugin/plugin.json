@@ -1,0 +1,31 @@
+{
+  "name": "rage-pstack",
+  "displayName": "rage-pstack",
+  "version": "0.15.51",
+  "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt.",
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/mingleiw/rage-pstack",
+  "repository": "https://github.com/mingleiw/rage-pstack",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "pstack",
+    "rage-pstack",
+    "rageprompt",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "subagents"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "workflow",
+    "principles",
+    "review",
+    "planning"
+  ],
+  "skills": "./skills/",
+  "agents": "./agents/"
+}

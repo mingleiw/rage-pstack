@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Create a verification skill
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
 every serious project needs a SCRIPTED way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, capture evidence. no script, no proof. this skill generates that as a project-local skill (`.cursor/skills/verify-<app>/`) built for this repo. you're writing for the NEXT AGENT, not a human: it reads this cold, mid-task, and has never seen the app. don't leave it guessing.
 
