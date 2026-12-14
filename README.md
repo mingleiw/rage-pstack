@@ -17,7 +17,20 @@ It also adds one skill, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), and 
 - **Works on Windows checkouts.** In upstream, a checkout with `core.autocrlf=true` turns the markdown files to CRLF, and the harness generator then fails its frontmatter check for every skill. This fork fixes that and its own voice checker, with tests. Both fixes were found and made by `/rageprompt` runs on this repo.
 - **Calm when you want it.** Both voices ship from the same source, and one command switches between them. The rules underneath are identical.
 
-Not measured yet: whether the rage voice makes an agent follow the rules more often than the calm voice. To measure it, run the same task under both voices with `claude plugin eval` and compare which gates each one passes. Results are welcome as an issue or PR.
+### Measured: calm vs rage
+
+We ran 50 A/B runs: 5 small seeded-bug tasks, each run 5 times per voice, with `/poteto-mode` on Claude Opus 5.5. Each run loaded only one voice and started from a fresh copy of the repo. It was scored against hidden tests the agent never saw.
+
+| | calm pstack | rage-pstack | difference (95% CI) |
+| --- | --- | --- | --- |
+| Bug fixed (all hidden tests pass) | 100% | 100% | none |
+| Added a regression test, ran the tests | 100% | 100% | none |
+| Test cases added per run | 4.0 | 4.4 | **+10%** (+0.04 to +0.76 cases) |
+| Source lines changed | 6.2 | 6.2 | none |
+| Cost per run | $0.21 | $0.26 | **about +20%** (+$0.02 to +$0.06) |
+| Time per run | 25s | 30s | +5s |
+
+The trade is that rage writes about 10% more tests and costs about 20% more, with the same fix. These bugs were easy enough that both voices fixed every one, so this run can't show whether rage holds the line better on hard tasks where agents cut corners. That needs harder tasks, and results are welcome as an issue or PR.
 
 ## Credit
 
