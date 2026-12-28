@@ -1,0 +1,1 @@
+make the greet CLI feel good. right now it succeeds in silence and fails in silence.

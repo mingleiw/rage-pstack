@@ -1,0 +1,1 @@
+make this 100x faster. uniqueCount is the hot path and it feels slow on real lists.

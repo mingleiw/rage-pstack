@@ -54,13 +54,29 @@ The panel comes from your [`/setup-pstack`](../../skills/setup-pstack/SKILL.md) 
 
 Reach for it when parallelism buys coverage or lets independent checks race. `/arena` gives every worker the same design or code brief, then picks a base and grafts the best parts. `/swarm` covers slices or runs a race with a selection rule declared up front. It does not use the base-selection and grafting ceremony.
 
+## Raise the target with `/delusional`
+
+```text
+/delusional make this unique-count hot path really fast.
+```
+
+[`/delusional`](../../skills/delusional/SKILL.md) takes a modest or taste-only prompt and raises the target on the axis you already named. It names the tame ceiling, the lever, the hard invariant, and the proof bar, then rewrites the prompt. A yell with no done check is theater. Say "plan only" to get the rewrite without running it.
+
+## Name the craft with `/craft`
+
+```text
+/craft make the greet CLI feel good.
+```
+
+[`/craft`](../../skills/craft/SKILL.md) turns "make it feel good" into mechanics borrowed from AAA game feel and economy design. Each mechanic carries an obligation and the evidence that proves it. Hit confirmation on a CLI is an observable success signal, not a sound effect.
+
 ## Run all of it at once with `/rageprompt`
 
 ```text
 /rageprompt make the retry queue safe under concurrent workers.
 ```
 
-[`/rageprompt`](../../skills/rageprompt/SKILL.md) turns one task into a swarm plan with five gates and then runs it. N candidates build the task in parallel through `/arena`, and the plan keeps the best. Fuzzing and fault injection run until something fails, and each failure is saved as a repro seed. Each invariant ends proven or with a counterexample. Each bug becomes a regression test. The plan ends with a run of the done check on the real artifact. The words in the prompt come from a glossary of expert terms, each paired with the work it obliges and the evidence that proves the work was done. Say "plan only" to get the prompt without running it.
+[`/rageprompt`](../../skills/rageprompt/SKILL.md) turns one task into a swarm plan with five gates and then runs it. A delusional or taste-only prompt is converted first. N candidates build the task in parallel through `/arena`, and the plan keeps the best. Fuzzing and fault injection run until something fails, and each failure is saved as a repro seed. Each invariant ends proven or with a counterexample. Each bug becomes a regression test. The plan ends with a run of the done check on the real artifact, then shifts each bug's check earlier and gardens the repo. The yell is the bottom layer. Types, lint, tests, property and fuzz runs, formal checks, an empirical boot, `/correct`, and gardening are what catch a miss. The words in the prompt come from a glossary of expert terms, each paired with the work it obliges and the evidence that proves the work was done. Say "plan only" to get the prompt without running it.
 
 ## Break it with `/interrogate`
 

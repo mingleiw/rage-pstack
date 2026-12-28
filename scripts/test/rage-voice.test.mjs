@@ -110,7 +110,7 @@ test("the voice check passes on a CRLF copy of the repo, glossary included", () 
     for (const file of files) writeFileSync(file, crlf(readFileSync(file, "utf8")));
     const run = spawnSync(process.execPath, [join(copy, "scripts", "rage-voice.mjs"), "check"], { encoding: "utf8" });
     assert.equal(run.status, 0, run.stdout);
-    assert.match(run.stdout, /61 skills voiced, 0 problems/);
+    assert.match(run.stdout, /63 skills voiced, 0 problems/);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }

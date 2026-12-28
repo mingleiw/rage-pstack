@@ -1,0 +1,7 @@
+{
+  "name": "unique-count",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

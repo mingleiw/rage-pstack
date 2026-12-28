@@ -24,6 +24,7 @@ const SKILLS = join(PSTACK, "skills");
 const RAGE = join(ROOT, "rage");
 const OVERLAYS = join(RAGE, "overlays");
 const GLOSSARY = join(SKILLS, "rageprompt", "glossary");
+const REQUIRED_TERMS = join(RAGE, "required-terms.json");
 const OUT = join(ROOT, "harness", "rage-pstack");
 // Cursor installs a plugin folder as it is, with no adapter lines, so it gets the voiced copy of pstack/ itself.
 const CURSOR_OUT = join(ROOT, "harness", "rage-pstack-cursor");
@@ -115,10 +116,24 @@ export function toneProblems(body) {
   return problems;
 }
 
+export function glossaryTerms() {
+  const files = existsSync(GLOSSARY) ? readdirSync(GLOSSARY).filter((name) => name.endsWith(".md") && name !== "README.md") : [];
+  const terms = [];
+  for (const name of files) {
+    const rows = splitLines(readFileSync(join(GLOSSARY, name), "utf8")).filter((line) => /^\|/.test(line));
+    for (const row of rows.slice(2)) {
+      const term = row.split("|").slice(1, -1)[0]?.trim();
+      if (term) terms.push({ file: name, term });
+    }
+  }
+  return terms;
+}
+
 function checkGlossary() {
   const problems = [];
   const files = existsSync(GLOSSARY) ? readdirSync(GLOSSARY).filter((name) => name.endsWith(".md") && name !== "README.md") : [];
   if (files.length === 0) problems.push("pstack/skills/rageprompt/glossary has no domain files");
+  const across = new Map();
   for (const name of files) {
     const body = readFileSync(join(GLOSSARY, name), "utf8");
     const rows = splitLines(body).filter((line) => /^\|/.test(line));
@@ -134,10 +149,23 @@ function checkGlossary() {
       const term = cells[0]?.toLowerCase();
       if (seen.has(term)) problems.push(`glossary/${name}: duplicate term ${cells[0]}`);
       seen.add(term);
+      if (term) {
+        if (across.has(term)) problems.push(`glossary: duplicate term ${cells[0]} in ${across.get(term)} and ${name}`);
+        else across.set(term, name);
+      }
     }
     if (seen.size === 0) problems.push(`glossary/${name}: no terms`);
     for (const problem of toneProblems(body)) problems.push(`glossary/${name}: ${problem}`);
   }
+  if (existsSync(REQUIRED_TERMS)) {
+    const required = JSON.parse(readFileSync(REQUIRED_TERMS, "utf8"));
+    for (const [domain, list] of Object.entries(required)) {
+      if (!Array.isArray(list) || list.length === 0) problems.push(`rage/required-terms.json: ${domain} has no terms`);
+      for (const term of list ?? []) {
+        if (!across.has(String(term).toLowerCase())) problems.push(`glossary is missing required term "${term}" from rage/required-terms.json (${domain})`);
+      }
+    }
+  } else problems.push("rage/required-terms.json is missing");
   return problems;
 }
 
