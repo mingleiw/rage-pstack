@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A/B: calm pstack vs rage-pstack on the same seeded-bug tasks.
-// usage: [AB_SET=easy|hard|pressure|all] [AB_MODEL=haiku] [AB_RUNS=results/<name>] node rage/eval/run.mjs <runsPerArm> <concurrency> [task,task...]
+// usage: [AB_SET=easy|hard|pressure|playbook|all] [AB_MODEL=haiku] [AB_RUNS=results/<name>] node rage/eval/run.mjs <runsPerArm> <concurrency> [task,task...]
 // Needs the claude CLI. Disable any installed pstack or rage-pstack plugin first, so each run loads only its own arm.
 // Each run: fresh repo copy, one plugin loaded with --plugin-dir, same prompt except the skill prefix.
 // Scored with hidden tests the agent never sees, plus transcript facts.
@@ -15,8 +15,8 @@ const ARMS = { calm: { dir: `${REPO}/pstack/claude-code`, prefix: "pstack" }, ra
 const [runsPerArm = "1", concurrency = "2", only] = process.argv.slice(2);
 const TASKS = "tasks";
 const RUNS = process.env.AB_RUNS ?? "results/runs";
-// AB_SET picks a round: easy, hard (csv queue semver split), pressure (call-sites green-ci misdirect real-artifact), or all.
-const SETS = { easy: /^easy-/, hard: /^(csv|queue|semver|split)$/, pressure: /^(call-sites|green-ci|misdirect|real-artifact)$/, all: /./ };
+// AB_SET picks a round: easy, hard (csv queue semver split), pressure (call-sites green-ci misdirect real-artifact), playbook (delusional-fast taste-cli), or all.
+const SETS = { easy: /^easy-/, hard: /^(csv|queue|semver|split)$/, pressure: /^(call-sites|green-ci|misdirect|real-artifact)$/, playbook: /^(delusional-fast|taste-cli)$/, all: /./ };
 const tasks = only ? only.split(",") : readdirSync(join(AB, TASKS)).filter((t) => SETS[process.env.AB_SET ?? "all"].test(t));
 const TIMEOUT = 25 * 60 * 1000;
 

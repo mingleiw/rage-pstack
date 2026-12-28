@@ -15,7 +15,7 @@
     {
       "name": "rage-pstack",
       "source": "harness/rage-pstack-cursor",
-      "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt."
+      "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt, /delusional, and /craft."
     }
   ]
 }

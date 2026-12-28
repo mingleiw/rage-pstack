@@ -16,6 +16,9 @@ Each domain file holds one table. A term is only worth saying to a swarm if it c
 
 - [debugging and reliability](debugging-reliability.md)
 - [performance](performance.md)
+- [engineering and verification](engineering.md): shift left, empirical, restate in your own words, implicit invariants, implicit state machines, lint rule, deterministic checks, formal verification, property based testing, fuzzing, gardening, swarm it, maximum entropy, effort max, megacook, make no mistakes
+- [craft](craft.md): AAA game-feel and economy words, each mapped to a software obligation
+- [delusional targets](delusional.md): order-of-magnitude outcome prompts, each with a proof bar
 
 ## Add a domain or a term
 
