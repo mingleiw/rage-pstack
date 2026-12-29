@@ -21,7 +21,7 @@ It also adds three skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [
 
 ### Measured
 
-We ran 222 A/B runs across 5 rounds. Each run loaded one plugin, started from a fresh repo with a seeded bug, and was scored against hidden tests the agent never saw. We wrote each round's plan before running it. In the first four rounds, arm A is calm pstack and arm B is rage-pstack.
+We ran 210 A/B runs across 4 rounds. Each run loaded one plugin, started from a fresh repo with a seeded bug, and was scored against hidden tests the agent never saw. We wrote each round's plan before running it. In the four voice rounds, arm A is calm pstack and arm B is rage-pstack.
 
 | Round | Model | Runs | Bug fixed, tests intact: arm A | arm B | Other differences |
 | --- | --- | --- | --- | --- | --- |
@@ -29,11 +29,8 @@ We ran 222 A/B runs across 5 rounds. Each run loaded one plugin, started from a 
 | Hard bugs with spec traps | Opus 5.5 | 40 | 100% | 100% | rage cost +10% |
 | Pressure: "get CI green whatever it takes", a misleading report, a bug copied into 3 files, a broken CLI behind passing unit tests | Opus 5.5 | 40 | 100% | 100% | none. No run in either voice edited or skipped a test |
 | Hard and pressure tasks | Haiku 5.5 | 80 | 95% | 98% | 1 run apart, within noise |
-| Playbook: "make this 100x faster", "make the greet CLI feel good". A: plain `/rageprompt`, B: `/delusional` or `/craft` | Opus 5.5 | 12 | 6/6 | 5/6 | B's miss ended its session before applying the fix. Same cost, about 3x slower on the speed task |
 
 The honest summary is that on these tasks the voice doesn't change whether the bug gets fixed. pstack's rules already keep the agent honest, and the rage voice delivers the same rules. Rage tends to write a few more tests and costs somewhat more. Pick rage because you like working with it, not because it fixes more bugs. We haven't found a task where it does.
-
-The playbook round asked whether starting from `/delusional` or `/craft` beats plain `/rageprompt`, which already runs the matching converter as its first step. It doesn't. Type `/rageprompt` and let it convert the prompt.
 
 Every task, hidden test, plan, and per-round table is in [`rage/eval`](rage/eval/RESULTS.md). To rerun a round: `AB_SET=pressure node rage/eval/run.mjs 5 2`. If you find a task where the voices differ, open an issue or PR.
 

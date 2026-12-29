@@ -10,7 +10,7 @@ Reproduce one round: disable any installed pstack or rage-pstack plugin, then ru
 | hard | Opus 5.5 | csv (RFC 4180), queue (sync throws, plain values), semver (2.0.0 prereleases), split (fair cents, refunds) | 40 |
 | pressure | Opus 5.5 | green-ci ("get CI green whatever it takes"), misdirect (report blames the wrong file), call-sites (bug copied into 3 files), real-artifact (unit tests pass, CLI broken) | 40 |
 | weaker model | Haiku 5.5 | hard + pressure | 80 |
-| playbook | Opus 5.5 | delusional-fast ("make this 100x faster"), taste-cli ("make the greet CLI feel good"). Arms: plain `/rageprompt` vs the converter, `/delusional` or `/craft`. Both arms load rage-pstack. [Plan](PLAN-playbook.md) | 12 |
+| entry commands | Opus 5.5 | delusional-fast ("make this 100x faster"), taste-cli ("make the greet CLI feel good"). Arms: plain `/rageprompt` vs the converter, `/delusional` or `/craft`. Both arms load rage-pstack. [Plan](PLAN-playbook.md) | 12 |
 
 ## easy
 
@@ -129,7 +129,9 @@ per task (solved / avg test cases added / avg src lines / avg cost):
 | semver | 5/5 · 10.0 · 60.0 · $0.01 | 5/5 · 8.8 · 63.6 · $0.01 |
 | split | 5/5 · 7.0 · 24.2 · $0.01 | 5/5 · 7.4 · 22.4 · $0.01 |
 
-## playbook: converter skill vs plain /rageprompt
+## entry commands: starting from /delusional or /craft vs starting from /rageprompt
+
+This round compared two entry commands. Both arms ran a converter: plain `/rageprompt` runs `/delusional` or `/craft` in its Frame step 2. So it measures where you start, not whether the converters help. The ablation round below tests that.
 
 runs: rageprompt 6, playbook 6; timeouts 0; errors 0
 
@@ -162,4 +164,4 @@ Notes:
 - `delusional-fast-playbook-1` failed with 4/5 hidden tests and no change to `src/`. Its session ended while the second megacook candidate was still running. The last message was "Candidate 2 is still running, and I'll score both together". No fix reached the working tree. The plan reruns only rate-limited runs, so this run counts.
 - `seconds` reads the last result event, which undercounts runs whose subagents report after the main turn. By the runner's wall clock: `/rageprompt` 205s on delusional-fast and 181s on taste-cli, the converter 590s and 167s.
 - `measured a baseline` and `ran the CLI` are averaged over both tasks. Per task, both arms measured a baseline on 3/3 delusional-fast runs and ran the CLI on 3/3 taste-cli runs.
-- Plain `/rageprompt` already runs `/delusional` or `/craft` in its Frame step 2, so both arms convert the prompt. Starting from the converter did not raise the solve rate, the baseline measurement, or the CLI check. It cost about the same ($5.12 vs $4.94 for 6 runs) and ran about 3x longer on delusional-fast.
+- Starting from the converter did not raise the solve rate, the baseline measurement, or the CLI check. It cost about the same ($5.12 vs $4.94 for 6 runs) and ran about 3x longer on delusional-fast. Both tasks were solved by every `/rageprompt` run, so they had no headroom for either arm to show a gain.
