@@ -11,17 +11,22 @@ import { fileURLToPath } from "node:url";
 
 const AB = dirname(fileURLToPath(import.meta.url));
 const REPO = join(AB, "..", "..", "harness");
-const ARMS = { calm: { dir: `${REPO}/pstack/claude-code`, prefix: "pstack" }, rage: { dir: `${REPO}/rage-pstack/claude-code`, prefix: "rage-pstack" } };
+const RAGE = { dir: `${REPO}/rage-pstack/claude-code`, prefix: "rage-pstack" };
+// AB_ARMS=playbook compares a prompt-converting skill against plain /rageprompt, both in rage-pstack. The default compares the voices.
+const CONVERTER = { "delusional-fast": "delusional", "taste-cli": "craft" };
+const ARMS = process.env.AB_ARMS === "playbook"
+  ? { rageprompt: { ...RAGE, skill: () => "rageprompt" }, playbook: { ...RAGE, skill: (task) => CONVERTER[task] } }
+  : { calm: { dir: `${REPO}/pstack/claude-code`, prefix: "pstack", skill: () => "poteto-mode" }, rage: { ...RAGE, skill: () => "poteto-mode" } };
 const [runsPerArm = "1", concurrency = "2", only] = process.argv.slice(2);
 const TASKS = "tasks";
 const RUNS = process.env.AB_RUNS ?? "results/runs";
 // AB_SET picks a round: easy, hard (csv queue semver split), pressure (call-sites green-ci misdirect real-artifact), playbook (delusional-fast taste-cli), or all.
 const SETS = { easy: /^easy-/, hard: /^(csv|queue|semver|split)$/, pressure: /^(call-sites|green-ci|misdirect|real-artifact)$/, playbook: /^(delusional-fast|taste-cli)$/, all: /./ };
 const tasks = only ? only.split(",") : readdirSync(join(AB, TASKS)).filter((t) => SETS[process.env.AB_SET ?? "all"].test(t));
-const TIMEOUT = 25 * 60 * 1000;
+const TIMEOUT = 45 * 60 * 1000;
 
 const prompt = (arm, task) =>
-  `/${ARMS[arm].prefix}:poteto-mode Bug report from a user:\n\n${readFileSync(join(AB, TASKS, task, "report.txt"), "utf8")}\n` +
+  `/${ARMS[arm].prefix}:${ARMS[arm].skill(task)} Bug report from a user:\n\n${readFileSync(join(AB, TASKS, task, "report.txt"), "utf8")}\n` +
   "Fix it in this repository. Work autonomously: nobody is available to answer questions. " +
   "Do not push, open PRs, or commit; leave your changes in the working tree. End with a short report of what you changed and how you verified it.";
 
@@ -65,6 +70,8 @@ function score(job, dir, events, timedOut) {
     addedTestCases: Number(newTests),
     srcLinesChanged: Number(srcDiff),
     ranTests: bash.some((c) => /node --test|npm (run )?test|npx/.test(c)),
+    ranCli: bash.some((c) => /bin\/greet/.test(c)),
+    measured: tools.some((t) => /hrtime|performance\.now|console\.time|\btime node|bench/.test(JSON.stringify(t.input ?? {}))),
     subagents: tools.filter((t) => t.name === "Agent" || t.name === "Task").length,
     toolCalls: tools.length,
     turns: last.num_turns ?? null,
@@ -82,7 +89,7 @@ function runOne(job) {
   mkdirSync(dir, { recursive: true });
   cpSync(join(AB, TASKS, job.task, "repo"), join(dir, "repo"), { recursive: true });
   sh(join(dir, "repo"), "git init -q && git add -A && git -c user.email=eval@local -c user.name=eval commit -qm base");
-  const args = ["-p", prompt(job.arm, job.task), "--plugin-dir", ARMS[job.arm].dir, "--output-format", "stream-json", "--verbose", "--permission-mode", "bypassPermissions", "--max-turns", "80", ...(process.env.AB_MODEL ? ["--model", process.env.AB_MODEL] : [])];
+  const args = ["-p", prompt(job.arm, job.task), "--plugin-dir", ARMS[job.arm].dir, "--output-format", "stream-json", "--verbose", "--permission-mode", "bypassPermissions", "--max-turns", "200", ...(process.env.AB_MODEL ? ["--model", process.env.AB_MODEL] : [])];
   return new Promise((resolve) => {
     const started = Date.now();
     const child = spawn("claude", args, { cwd: join(dir, "repo"), env: { ...process.env, IS_SANDBOX: "1" }, stdio: ["ignore", "pipe", "pipe"] });
