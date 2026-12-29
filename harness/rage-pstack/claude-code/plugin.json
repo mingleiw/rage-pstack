@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rage-pstack",
   "version": "0.15.51",
-  "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt, /delusional, and /craft.",
+  "description": "pstack's rules, yelled. the same skills, gates, and playbooks as pstack, delivered like an overlord who has read your last three \"fixes\". adds /rageprompt, /delusional, /craft, /design-principles, /project-goals, and /empirical-research.",
   "author": {
     "name": "Lauren Tan"
   },
@@ -15,6 +15,9 @@
     "rageprompt",
     "delusional",
     "craft",
+    "design-principles",
+    "project-goals",
+    "empirical-research",
     "poteto-mode",
     "workflow",
     "principles",

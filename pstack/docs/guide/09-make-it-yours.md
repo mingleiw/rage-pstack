@@ -20,6 +20,18 @@ Run it again whenever your habits drift:
 
 Update mode mines only the history since the skill last changed. It keeps rules you haven't contradicted, revises the ones with new evidence, and adds sections only for new patterns.
 
+## Teach agents to decide with `/design-principles`, `/project-goals`, and `/empirical-research`
+
+```text
+/empirical-research should we add a disk cache for parsed CSVs?
+```
+
+Together they keep a decision record in your project, under `docs/decisions/`. [`/design-principles`](../../skills/design-principles/SKILL.md) writes principles that each settle a named tradeoff and name the check that enforces them. [`/project-goals`](../../skills/project-goals/SKILL.md) writes goals for the project and each subsystem, each with a command that measures it. [`/empirical-research`](../../skills/empirical-research/SKILL.md) decides a new ask against both, with evidence it gathered: a measurement, a repro, or code it read. The answer can be no.
+
+While the record is thin, it brings each call to you and logs your answer. It decides alone once an agent shown only the principles and goals reproduces at least 80% of five or more of your decisions blind. Those must be decisions no principle was written from, so the replay tests the principles instead of their sources. Run `/empirical-research calibrate` after you change a principle or goal. `decisions.mjs check` checks the format, so it can run in CI.
+
+The `principle-*` skills are pstack's general rules. `/design-principles` holds your project's own.
+
 ## Capture a session's lessons with `/reflect`
 
 Right after a task that taught you something, run:
