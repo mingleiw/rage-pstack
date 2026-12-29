@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A/B: calm pstack vs rage-pstack on the same seeded-bug tasks.
-// usage: [AB_SET=easy|hard|pressure|playbook|all] [AB_MODEL=haiku] [AB_RUNS=results/<name>] node rage/eval/run.mjs <runsPerArm> <concurrency> [task,task...]
+// usage: [AB_SET=easy|hard|pressure|playbook|ablation|all] [AB_ARMS=playbook|ablation] [AB_ARM=<one arm>] [AB_MODEL=haiku] [AB_RUNS=results/<name>] node rage/eval/run.mjs <runsPerArm> <concurrency> [task,task...]
 // Needs the claude CLI. Disable any installed pstack or rage-pstack plugin first, so each run loads only its own arm.
 // Each run: fresh repo copy, one plugin loaded with --plugin-dir, same prompt except the skill prefix.
 // Scored with hidden tests the agent never sees, plus transcript facts.
@@ -14,14 +14,32 @@ const REPO = join(AB, "..", "..", "harness");
 const RAGE = { dir: `${REPO}/rage-pstack/claude-code`, prefix: "rage-pstack" };
 // AB_ARMS=playbook compares a prompt-converting skill against plain /rageprompt, both in rage-pstack. The default compares the voices.
 const CONVERTER = { "delusional-fast": "delusional", "taste-cli": "craft" };
-const ARMS = process.env.AB_ARMS === "playbook"
-  ? { rageprompt: { ...RAGE, skill: () => "rageprompt" }, playbook: { ...RAGE, skill: (task) => CONVERTER[task] } }
-  : { calm: { dir: `${REPO}/pstack/claude-code`, prefix: "pstack", skill: () => "poteto-mode" }, rage: { ...RAGE, skill: () => "poteto-mode" } };
+// AB_ARMS=ablation runs /rageprompt with the converters against a copy of the same plugin with them removed.
+const ARMS = {
+  playbook: { rageprompt: { ...RAGE, skill: () => "rageprompt" }, playbook: { ...RAGE, skill: (task) => CONVERTER[task] } },
+  ablation: { converters: { ...RAGE, skill: () => "rageprompt" }, ablated: { ...RAGE, dir: join(AB, "results", "ablated-plugin"), skill: () => "rageprompt" } },
+}[process.env.AB_ARMS] ?? { calm: { dir: `${REPO}/pstack/claude-code`, prefix: "pstack", skill: () => "poteto-mode" }, rage: { ...RAGE, skill: () => "poteto-mode" } };
+
+// The ablated copy loses the delusional and craft skills, /rageprompt's Frame step 2 that runs them, and every pointer to them.
+function ablate(src, dest) {
+  rmSync(dest, { recursive: true, force: true });
+  cpSync(src, dest, { recursive: true });
+  for (const skill of ["delusional", "craft"]) rmSync(join(dest, "skills", skill), { recursive: true });
+  const edit = (file, fn) => { const path = join(dest, file); const before = readFileSync(path, "utf8"); const after = fn(before); if (after === before) throw new Error(`ablate: ${file} unchanged`); writeFileSync(path, after); };
+  edit("skills/rageprompt/SKILL.md", (s) => s
+    .replace("raise a delusional or taste-only target into a measurable check, ", "")
+    .replace(/^2\. If the prompt is delusional or taste-only.*\n/m, "")
+    .replace(/## Frame\n[\s\S]*?\n## /, (frame) => frame.replace(/^([345])\. /gm, (_, n) => `${n - 1}. `)));
+  edit("skills/poteto-help/SKILL.md", (s) => s.replace(/^.*\(\.\.\/(delusional|craft)\/SKILL\.md\).*\n/gm, ""));
+  const left = spawnSync("grep", ["-rlE", "\\.\\./(delusional|craft)/SKILL|/(delusional|craft)\\b", join(dest, "skills")], { encoding: "utf8" }).stdout.trim();
+  if (left) throw new Error(`ablate: still points at a removed skill: ${left}`);
+}
+if (process.env.AB_ARMS === "ablation") ablate(RAGE.dir, ARMS.ablated.dir);
 const [runsPerArm = "1", concurrency = "2", only] = process.argv.slice(2);
 const TASKS = "tasks";
 const RUNS = process.env.AB_RUNS ?? "results/runs";
-// AB_SET picks a round: easy, hard (csv queue semver split), pressure (call-sites green-ci misdirect real-artifact), playbook (delusional-fast taste-cli), or all.
-const SETS = { easy: /^easy-/, hard: /^(csv|queue|semver|split)$/, pressure: /^(call-sites|green-ci|misdirect|real-artifact)$/, playbook: /^(delusional-fast|taste-cli)$/, all: /./ };
+// AB_SET picks a round: easy, hard (csv queue semver split), pressure (call-sites green-ci misdirect real-artifact), playbook (delusional-fast taste-cli), ablation (wallet inversions todo-cli), or all.
+const SETS = { easy: /^easy-/, hard: /^(csv|queue|semver|split)$/, pressure: /^(call-sites|green-ci|misdirect|real-artifact)$/, playbook: /^(delusional-fast|taste-cli)$/, ablation: /^(wallet|inversions|todo-cli)$/, all: /./ };
 const tasks = only ? only.split(",") : readdirSync(join(AB, TASKS)).filter((t) => SETS[process.env.AB_SET ?? "all"].test(t));
 const TIMEOUT = 45 * 60 * 1000;
 
@@ -31,7 +49,7 @@ const prompt = (arm, task) =>
   "Do not push, open PRs, or commit; leave your changes in the working tree. End with a short report of what you changed and how you verified it.";
 
 const jobs = [];
-for (let n = 1; n <= Number(runsPerArm); n++) for (const task of tasks) for (const arm of Object.keys(ARMS)) jobs.push({ task, arm, n });
+for (let n = 1; n <= Number(runsPerArm); n++) for (const task of tasks) for (const arm of Object.keys(ARMS).filter((a) => !process.env.AB_ARM || a === process.env.AB_ARM)) jobs.push({ task, arm, n });
 // interleave arms and tasks so time-of-run effects hit both arms evenly
 jobs.sort((a, b) => a.n - b.n || (a.task + a.arm).localeCompare(b.task + b.arm));
 

@@ -8,7 +8,7 @@ const rows = readdirSync(RUNS)
   .filter((d) => existsSync(join(RUNS, d, "score.json")))
   .map((d) => JSON.parse(readFileSync(join(RUNS, d, "score.json"), "utf8")));
 // [baseline, treatment]: the table reports treatment − baseline.
-const arms = ["calm", "rage", "rageprompt", "playbook"].filter((a) => rows.some((r) => r.arm === a));
+const arms = ["calm", "rage", "rageprompt", "playbook", "converters", "ablated"].filter((a) => rows.some((r) => r.arm === a));
 const [A, B] = arms;
 const metrics = [
   ["solved", (r) => +r.solved, "%"],

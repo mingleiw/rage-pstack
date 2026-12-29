@@ -1,0 +1,1 @@
+make the todo CLI feel good. right now it does things in silence, fails in silence, and will happily wipe everything.
