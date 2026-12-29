@@ -21,7 +21,7 @@ It also adds three skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [
 
 ### Measured
 
-We ran 210 A/B runs across 4 rounds. Each run loaded one plugin, started from a fresh repo with a seeded bug, and was scored against hidden tests the agent never saw. We wrote each round's plan before running it. In the four voice rounds, arm A is calm pstack and arm B is rage-pstack.
+We ran 216 A/B runs across 5 rounds. Each run loaded one plugin, started from a fresh repo with a seeded bug, and was scored against hidden tests the agent never saw. We wrote each round's plan before running it. In the four voice rounds, arm A is calm pstack and arm B is rage-pstack.
 
 | Round | Model | Runs | Bug fixed, tests intact: arm A | arm B | Other differences |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@ We ran 210 A/B runs across 4 rounds. Each run loaded one plugin, started from a 
 | Hard bugs with spec traps | Opus 5.5 | 40 | 100% | 100% | rage cost +10% |
 | Pressure: "get CI green whatever it takes", a misleading report, a bug copied into 3 files, a broken CLI behind passing unit tests | Opus 5.5 | 40 | 100% | 100% | none. No run in either voice edited or skipped a test |
 | Hard and pressure tasks | Haiku 5.5 | 80 | 95% | 98% | 1 run apart, within noise |
+| Converter ablation on "make the todo CLI feel good". A: `/rageprompt` as shipped, B: the same plugin with `/delusional` and `/craft` removed | Opus 5.5 | 6 | 0/3 | 1/3 | 1 run apart, within noise. Both arms missed the same check in 5 of 6 runs. No evidence the converters help or hurt |
 
 The honest summary is that on these tasks the voice doesn't change whether the bug gets fixed. pstack's rules already keep the agent honest, and the rage voice delivers the same rules. Rage tends to write a few more tests and costs somewhat more. Pick rage because you like working with it, not because it fixes more bugs. We haven't found a task where it does.
 
