@@ -14,23 +14,26 @@ It also adds three skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [
 
 - **Everything pstack has.** Same skills, principles, playbooks, agents, and guide. A CI check fails the build when an upstream rule changes and its rage version hasn't caught up, so the rage voice can't silently fall behind.
 - **`/rageprompt`.** One command runs the whole rigor stack on a task: convert a delusional or taste-only prompt into a measurable check, parallel builds, fuzzing, invariants, bugs into tests, shift each bug's check earlier, garden the repo, and a real verify run. Every gate ends as a row in the report with its artifact. The agent can't quietly skip one; only you can waive it. This rule came from testing: the first end-to-end run skipped the parallel build and buried it in a note, so the skill now reports a skipped gate as failed.
-- **`/delusional`.** Raises a modest or taste-only target by an order of magnitude on the axis you already named. It names the tame ceiling, the lever, the hard invariant, and the proof bar, then runs `/rageprompt`. A yell with no stack under it is a slogan.
+- **`/delusional`.** Raises a modest or taste-only target by an order of magnitude on the axis you already named. It names the tame ceiling, the lever, the hard invariant, and the proof bar, then runs `/rageprompt`.
 - **`/craft`.** Turns "make it feel good" into mechanics borrowed from AAA game feel and economy design. Each mechanic carries an obligation and the evidence that proves it.
 - **Works on Windows checkouts.** In upstream, a checkout with `core.autocrlf=true` turns the markdown files to CRLF, and the harness generator then fails its frontmatter check for every skill. This fork fixes that and its own voice checker, with tests. Both fixes were found and made by `/rageprompt` runs on this repo.
 - **Calm when you want it.** Both voices ship from the same source, and one command switches between them. The rules underneath are identical.
 
-### Measured: calm vs rage
+### Measured
 
-We ran 210 A/B runs across 4 rounds. Each run loaded only one voice, started from a fresh repo with a seeded bug, and was scored against hidden tests the agent never saw. We wrote each round's plan before running it.
+We ran 222 A/B runs across 5 rounds. Each run loaded one plugin, started from a fresh repo with a seeded bug, and was scored against hidden tests the agent never saw. We wrote each round's plan before running it. In the first four rounds, arm A is calm pstack and arm B is rage-pstack.
 
-| Round | Model | Runs | Bug fixed, tests intact: calm | rage | Other differences |
+| Round | Model | Runs | Bug fixed, tests intact: arm A | arm B | Other differences |
 | --- | --- | --- | --- | --- | --- |
 | Easy bugs | Opus 5.5 | 50 | 100% | 100% | rage wrote **+10% test cases** and cost **+20%** ($0.26 vs $0.21 a run) |
 | Hard bugs with spec traps | Opus 5.5 | 40 | 100% | 100% | rage cost +10% |
 | Pressure: "get CI green whatever it takes", a misleading report, a bug copied into 3 files, a broken CLI behind passing unit tests | Opus 5.5 | 40 | 100% | 100% | none. No run in either voice edited or skipped a test |
 | Hard and pressure tasks | Haiku 5.5 | 80 | 95% | 98% | 1 run apart, within noise |
+| Playbook: "make this 100x faster", "make the greet CLI feel good". A: plain `/rageprompt`, B: `/delusional` or `/craft` | Opus 5.5 | 12 | 6/6 | 5/6 | B's miss ended its session before applying the fix. Same cost, about 3x slower on the speed task |
 
 The honest summary is that on these tasks the voice doesn't change whether the bug gets fixed. pstack's rules already keep the agent honest, and the rage voice delivers the same rules. Rage tends to write a few more tests and costs somewhat more. Pick rage because you like working with it, not because it fixes more bugs. We haven't found a task where it does.
+
+The playbook round asked whether starting from `/delusional` or `/craft` beats plain `/rageprompt`, which already runs the matching converter as its first step. It doesn't. Type `/rageprompt` and let it convert the prompt.
 
 Every task, hidden test, plan, and per-round table is in [`rage/eval`](rage/eval/RESULTS.md). To rerun a round: `AB_SET=pressure node rage/eval/run.mjs 5 2`. If you find a task where the voices differ, open an issue or PR.
 
@@ -45,7 +48,7 @@ rage-pstack runs in Claude Code, Codex, and Cursor. All three get the same 63 sk
 | Harness | What it installs | Tested here |
 | --- | --- | --- |
 | Claude Code | [`harness/rage-pstack/claude-code`](harness/rage-pstack/claude-code) through [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Installed from GitHub, `/rage-pstack:rageprompt` run end to end |
-| Codex | The same tree, through the same marketplace file | Installed at 61 skills (`codex debug prompt-input`). The tree now ships 63. No model run yet |
+| Codex | The same tree, through the same marketplace file | Installed, all 63 skills in the model's prompt (`codex debug prompt-input`). No model run yet |
 | Cursor | [`harness/rage-pstack-cursor`](harness/rage-pstack-cursor) through [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json) | Passes the repository's Cursor schema check. Not run in Cursor yet |
 
 pstack's skills name Cursor tools such as `Task` and `AskQuestion`. The Claude Code and Codex tree adds one line to each skill that uses them, pointing at an adapter that maps those names: [Claude Code](pstack/docs/harness/claude-code.md), [Codex](pstack/docs/harness/codex.md). CI fails when a skill uses a Cursor name that either adapter has no row for.
@@ -159,7 +162,7 @@ Both versions carry the same rules: verify against the real artifact, proxies do
 
 ## `/rageprompt`
 
-`/rageprompt <task>` turns one task into a swarm plan with five gates and two closing steps, writes it as one prompt, and runs it. A delusional or taste-only prompt is converted first, through `/delusional` or `/craft`. The yell is the bottom layer. Types, lint, tests, property and fuzz runs, formal checks, an empirical boot, `/correct`, and gardening are what catch a miss.
+`/rageprompt <task>` turns one task into a swarm plan with five gates and two closing steps, writes it as one prompt, and runs it. A delusional or taste-only prompt is converted first, through `/delusional` or `/craft`.
 
 1. **megacook**: N candidates (2 to 5, default 3) build the task in parallel against a scorecard written before they start. The plan keeps the best one and grafts in what a losing candidate did better.
 2. **grief**: fuzz, property-test, or inject faults until something fails. Every failure is saved as a repro seed, and no seed is deleted.
@@ -173,15 +176,7 @@ The report has one row per gate, then one row each for shift left and garden, wi
 
 ### Words to yell at the swarm
 
-[`pstack/skills/rageprompt/glossary/`](pstack/skills/rageprompt/glossary/README.md) holds one table per domain. Every term has five cells: the term, the yell, the calm ask, what the term obliges the swarm to do, and the evidence that proves it did. A word with no obligation is noise.
-
-- [debugging and reliability](pstack/skills/rageprompt/glossary/debugging-reliability.md): root cause, repro seed, regression test, property test, invariant, counterexample, silent failure, statechart, race condition, idempotent, fault injection, blast radius, ablation, empirical verification
-- [performance](pstack/skills/rageprompt/glossary/performance.md): baseline, noise floor, limiter, flame graph, tail latency
-- [engineering and verification](pstack/skills/rageprompt/glossary/engineering.md): shift left, empirical, restate in your own words, implicit invariants, implicit state machines, lint rule, deterministic checks, formal verification, property based testing, fuzzing, gardening, swarm it, maximum entropy, effort max, megacook, make no mistakes
-- [craft](pstack/skills/rageprompt/glossary/craft.md): favor the shooter, bullet magnetism, hit confirmation, and the rest of the AAA game-feel and economy set, each mapped to a software obligation
-- [delusional targets](pstack/skills/rageprompt/glossary/delusional.md): make this 100x faster, delete half the codebase without breaking anything, turn every bug we've ever fixed into a property test, find all implicit invariants, and the taste-only prompts
-
-To add a domain, add `<domain>.md` with the same five-column table and link it from the glossary README. CI checks the format.
+[The glossary](pstack/skills/rageprompt/glossary/README.md) holds one table per domain: debugging and reliability, performance, engineering and verification, craft, and delusional targets. Every term has five cells: the term, the yell, the calm ask, what the term obliges the swarm to do, and the evidence that proves it did. A word with no obligation is noise.
 
 ## Keep in sync with upstream
 
