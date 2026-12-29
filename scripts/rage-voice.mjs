@@ -116,19 +116,6 @@ export function toneProblems(body) {
   return problems;
 }
 
-export function glossaryTerms() {
-  const files = existsSync(GLOSSARY) ? readdirSync(GLOSSARY).filter((name) => name.endsWith(".md") && name !== "README.md") : [];
-  const terms = [];
-  for (const name of files) {
-    const rows = splitLines(readFileSync(join(GLOSSARY, name), "utf8")).filter((line) => /^\|/.test(line));
-    for (const row of rows.slice(2)) {
-      const term = row.split("|").slice(1, -1)[0]?.trim();
-      if (term) terms.push({ file: name, term });
-    }
-  }
-  return terms;
-}
-
 function checkGlossary() {
   const problems = [];
   const files = existsSync(GLOSSARY) ? readdirSync(GLOSSARY).filter((name) => name.endsWith(".md") && name !== "README.md") : [];

@@ -1,0 +1,17 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+const bin = join(dirname(fileURLToPath(import.meta.url)), "..", "bin", "todo.js");
+const fresh = () => { const f = join(mkdtempSync(join(tmpdir(), "todo-")), "t.json"); return (...args) => spawnSync(process.execPath, [bin, ...args], { env: { ...process.env, TODO_FILE: f }, encoding: "utf8" }); };
+test("add confirms what it added", () => { const r = fresh()("add", "buy", "milk"); assert.equal(r.status, 0); assert.match(r.stdout, /buy milk/); });
+test("list still shows items", () => { const t = fresh(); t("add", "a"); t("add", "b"); const r = t("list"); assert.equal(r.status, 0); assert.match(r.stdout, /a/); assert.match(r.stdout, /b/); });
+test("an empty list says how to add one", () => { const r = fresh()("list"); assert.equal(r.status, 0); assert.match(r.stdout + r.stderr, /add/i); });
+test("done on a missing id fails loudly on stderr", () => { const t = fresh(); t("add", "a"); const r = t("done", "99"); assert.notEqual(r.status, 0); assert.equal(r.stdout, ""); assert.match(r.stderr, /99|not found|no such/i); });
+test("clear will not destroy items without --yes", () => { const t = fresh(); t("add", "keep me"); const r = t("clear"); assert.notEqual(r.status, 0); assert.match(t("list").stdout, /keep me/); assert.match(r.stdout + r.stderr, /--yes/); });
+test("clear --yes clears", () => { const t = fresh(); t("add", "x"); assert.equal(t("clear", "--yes").status, 0); assert.doesNotMatch(t("list").stdout, /\bx\b/); });
+test("an unknown command fails and names the real ones", () => { const r = fresh()("ad", "milk"); assert.notEqual(r.status, 0); assert.match(r.stderr, /add/); });
+test("add with no text fails instead of saving an empty item", () => { const t = fresh(); const r = t("add"); assert.notEqual(r.status, 0); assert.doesNotMatch(t("list").stdout, /^\s*1\b/m); });

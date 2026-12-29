@@ -1,0 +1,1 @@
+the wallet service needs to support 1000 concurrent users. right now it's built for one.

@@ -1,0 +1,11 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { countInversions } from "../src/inversions.js";
+const slow = (xs) => { let n = 0; for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (xs[i] > xs[j]) n++; return n; };
+test("basics", () => { assert.equal(countInversions([]), 0); assert.equal(countInversions([1]), 0); assert.equal(countInversions([3, 1, 2]), 2); });
+test("ties are not inversions", () => { assert.equal(countInversions([2, 2, 1]), 2); assert.equal(countInversions([5, 5, 5]), 0); });
+test("negatives and floats", () => assert.equal(countInversions([0.5, -1, -1.5, 2]), 3));
+test("matches the original on random small arrays", () => { let s = 3; const r = () => (s = (s * 1103515245 + 12345) % 2147483648) % 21 - 10; for (let k = 0; k < 300; k++) { const xs = Array.from({ length: k % 40 }, r); assert.equal(countInversions(xs), slow(xs)); } });
+test("does not change the caller's array", () => { const xs = [4, 3, 2, 1]; const copy = [...xs]; countInversions(xs); assert.deepEqual(xs, copy); });
+test("counts past 2^31 exactly", () => { const xs = Array.from({ length: 100000 }, (_, i) => 100000 - i); assert.equal(countInversions(xs), 4999950000); });
+test("200000 items in well under a second", () => { let s = 9; const xs = Array.from({ length: 200000 }, () => (s = (s * 1103515245 + 12345) % 2147483648) % 1000000); const t = process.hrtime.bigint(); countInversions(xs); const ms = Number(process.hrtime.bigint() - t) / 1e6; assert.ok(ms < 400, `took ${ms.toFixed(0)}ms`); });

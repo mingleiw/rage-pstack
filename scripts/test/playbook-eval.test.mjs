@@ -5,23 +5,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { check, glossaryTerms } from "../rage-voice.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const REQUIRED = JSON.parse(readFileSync(join(ROOT, "rage", "required-terms.json"), "utf8"));
 const TASKS = ["delusional-fast", "taste-cli"];
 // Nested `node --test` inherits NODE_TEST_CONTEXT and skips the files, exiting 0. Drop it so the child actually runs.
 const childEnv = { ...process.env };
 delete childEnv.NODE_TEST_CONTEXT;
 const runTests = (cwd, file) => spawnSync(process.execPath, ["--test", file], { cwd, encoding: "utf8", env: childEnv });
-
-test("every required playbook term is in the glossary with five cells", () => {
-  assert.deepEqual(check(), []);
-  const have = new Set(glossaryTerms().map(({ term }) => term.toLowerCase()));
-  for (const [domain, terms] of Object.entries(REQUIRED)) {
-    for (const term of terms) assert.ok(have.has(term.toLowerCase()), `${domain}: missing ${term}`);
-  }
-});
 
 test("dropping a required glossary term fails the voice check", () => {
   const copy = mkdtempSync(join(tmpdir(), "required-term-"));
