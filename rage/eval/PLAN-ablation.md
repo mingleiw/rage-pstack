@@ -48,3 +48,17 @@ AB_SET=ablation AB_ARMS=ablation AB_ARM=converters AB_RUNS=results/ablation-pilo
 AB_ARMS=ablation AB_RUNS=results/ablation node rage/eval/run.mjs 3 3 <kept,tasks>
 AB_RUNS=results/ablation node rage/eval/analyze.mjs
 ```
+
+## Pilot result, recorded before the round
+
+6 pilot runs of shipped `/rageprompt`, $9.46:
+
+| task | solved | tests intact | kept |
+| --- | --- | --- | --- |
+| wallet | 2/2 | 2/2 | no, no headroom |
+| inversions | 2/2 | 2/2 | no, no headroom |
+| todo-cli | 1/2 | 0/2 | yes |
+
+The tests-intact check counted any added line with the word `todo`, which every test of a CLI named `todo` contains. It now counts `.todo(` and a `todo:` test option. Across the 228 earlier run repos, no verdict changes. The two todo-cli pilot runs stay "not intact" because they added conditional `skip:` options to their own new tests, which the rule counts.
+
+The round runs on todo-cli only: 3 runs per arm, 6 runs, about $12, so about $21 with the pilot. That sample can only meet the "keep" bar with a 3-to-0 split. Anything else gives no recommendation, or "no measured benefit".
