@@ -141,6 +141,9 @@ to keep [`/poteto-mode`](./skills/poteto-mode/SKILL.md) on across turns, pick it
 | [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
+| [`/design-principles`](./skills/design-principles/SKILL.md) | you want the project's own principles written down: each settles a named tradeoff, says what wins, and names the check that enforces it. unlike the `principle-*` skills, they live in your repo and are yours. |
+| [`/project-goals`](./skills/project-goals/SKILL.md) | you want measurable goals for the project and each subsystem: a scope, a command that measures it, a target, and the last value. |
+| [`/empirical-research`](./skills/empirical-research/SKILL.md) | a new ask or idea needs a yes or no. decides it against the principles and goals with evidence it gathered, asks you while the record is thin, and logs the decision. |
 | [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
 | [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | you want to pick which models pstack uses per role. detects your models and writes a config rule. |
 | [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |

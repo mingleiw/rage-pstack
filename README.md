@@ -8,7 +8,7 @@ rage-pstack is a fork of [pstack](https://github.com/cursor/plugins/tree/main/ps
 
 The rage is aimed at the agent and at the bugs. It is never aimed at a person. A check in CI rejects insults and profanity that sits next to a word for a person. What the agent writes for people, such as replies, PRs, commit messages, and docs, still follows pstack's unslop and technical-writing rules.
 
-It also adds three skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [`/delusional`](pstack/skills/delusional/SKILL.md), and [`/craft`](pstack/skills/craft/SKILL.md), and a glossary of words to yell at a swarm.
+It also adds six skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [`/delusional`](pstack/skills/delusional/SKILL.md), [`/craft`](pstack/skills/craft/SKILL.md), [`/design-principles`](pstack/skills/design-principles/SKILL.md), [`/project-goals`](pstack/skills/project-goals/SKILL.md), and [`/empirical-research`](pstack/skills/empirical-research/SKILL.md), and a glossary of words to yell at a swarm.
 
 ## What it adds over pstack
 
@@ -16,6 +16,7 @@ It also adds three skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [
 - **`/rageprompt`.** One command runs the whole rigor stack on a task: convert a delusional or taste-only prompt into a measurable check, parallel builds, fuzzing, invariants, bugs into tests, shift each bug's check earlier, garden the repo, and a real verify run. Every gate ends as a row in the report with its artifact. The agent can't quietly skip one; only you can waive it. This rule came from testing: the first end-to-end run skipped the parallel build and buried it in a note, so the skill now reports a skipped gate as failed.
 - **`/delusional`.** Raises a modest or taste-only target by an order of magnitude on the axis you already named. It names the tame ceiling, the lever, the hard invariant, and the proof bar, then runs `/rageprompt`. A yell with no stack under it is a slogan.
 - **`/craft`.** Turns "make it feel good" into mechanics borrowed from AAA game feel and economy design. Each mechanic carries an obligation and the evidence that proves it.
+- **`/design-principles`, `/project-goals`, `/empirical-research`.** One set for letting agents make decisions on your behalf. Your project keeps its principles, its measurable goals, and a log of every decision in `docs/decisions/`. `/empirical-research` decides a new ask against them with evidence it gathered, and the answer can be no. It brings each call to you and records your answer until an agent shown only the principles and goals reproduces your decisions blind, counting only decisions the principles weren't written from. `decisions.mjs check` turns the format into a check you can run in CI.
 - **Works on Windows checkouts.** In upstream, a checkout with `core.autocrlf=true` turns the markdown files to CRLF, and the harness generator then fails its frontmatter check for every skill. This fork fixes that and its own voice checker, with tests. Both fixes were found and made by `/rageprompt` runs on this repo.
 - **Calm when you want it.** Both voices ship from the same source, and one command switches between them. The rules underneath are identical.
 
@@ -38,14 +39,16 @@ Every task, hidden test, plan, and per-round table is in [`rage/eval`](rage/eval
 
 pstack is by Lauren Tan, MIT licensed, and lives in [cursor/plugins](https://github.com/cursor/plugins). This fork keeps the upstream [LICENSE](pstack/LICENSE) and attribution, and every rage skill names pstack as its source. Report a bug in a rule upstream. Report a bug in the voice here.
 
+`/design-principles`, `/project-goals`, and `/empirical-research` are inspired by [poteto's post](https://x.com/poteto/status/2137630422595231887) naming these three as the elemental skills that let agents decide on your behalf. She hasn't published her versions. These are rage-pstack's own, written from the post, not hers.
+
 ## Install
 
-rage-pstack runs in Claude Code, Codex, and Cursor. All three get the same 63 skills and the same rage voice.
+rage-pstack runs in Claude Code, Codex, and Cursor. All three get the same 66 skills and the same rage voice.
 
 | Harness | What it installs | Tested here |
 | --- | --- | --- |
 | Claude Code | [`harness/rage-pstack/claude-code`](harness/rage-pstack/claude-code) through [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Installed from GitHub, `/rage-pstack:rageprompt` run end to end |
-| Codex | The same tree, through the same marketplace file | Installed at 61 skills (`codex debug prompt-input`). The tree now ships 63. No model run yet |
+| Codex | The same tree, through the same marketplace file | Installed, all 66 skills in the model's prompt (`codex debug prompt-input`). No model run yet |
 | Cursor | [`harness/rage-pstack-cursor`](harness/rage-pstack-cursor) through [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json) | Passes the repository's Cursor schema check. Not run in Cursor yet |
 
 pstack's skills name Cursor tools such as `Task` and `AskQuestion`. The Claude Code and Codex tree adds one line to each skill that uses them, pointing at an adapter that maps those names: [Claude Code](pstack/docs/harness/claude-code.md), [Codex](pstack/docs/harness/codex.md). CI fails when a skill uses a Cursor name that either adapter has no row for.
@@ -65,6 +68,7 @@ Then start with:
 /rage-pstack:rageprompt <your task>
 /rage-pstack:delusional <your task>
 /rage-pstack:craft <your task>
+/rage-pstack:empirical-research <a new ask or idea>
 ```
 
 Claude Code prefixes plugin commands, so every `/<skill>` in pstack's docs is `/rage-pstack:<skill>` here.
@@ -126,7 +130,7 @@ flowchart LR
   G2 --> R["harness/rage-pstack<br/>rage plugin"]
 ```
 
-- `pstack/skills/` stays upstream's text, byte for byte, except for the fork skills `rageprompt`, `delusional`, and `craft`. Every rule lives there once.
+- `pstack/skills/` stays upstream's text, byte for byte, except for the fork skills `rageprompt`, `delusional`, `craft`, `design-principles`, `project-goals`, and `empirical-research`. Every rule lives there once.
 - `rage/overlays/<skill>.md` replaces one skill's opener (the text between its title and its first `##` heading). For `poteto-mode` it also replaces the Non-negotiables and Autonomy sections. Everything else in the rage skill is the calm source: steps, phases, playbooks, agents, references, scripts, and the guide.
 - `node scripts/rage-voice.mjs check` runs in CI and fails when:
   - a skill has no overlay
@@ -136,7 +140,7 @@ flowchart LR
   - an overlay never yells
   - a line insults someone or aims profanity at a person
   - a glossary row is incomplete
-- A test checks that every rage skill keeps the calm frontmatter, title, and unvoiced sections byte for byte, across all 63 skills.
+- A test checks that every rage skill keeps the calm frontmatter, title, and unvoiced sections byte for byte, across all 66 skills.
 - `rage/required-terms.json` lists the engineering, craft, and delusional phrases the glossary must carry. CI fails when a required term is missing, or when the same term appears in two domain files.
 
 The voice rules for overlay authors are in [rage/VOICE.md](rage/VOICE.md).
