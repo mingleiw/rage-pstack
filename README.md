@@ -1,5 +1,39 @@
 # rage-pstack
 
+A fork of poteto's [pstack](https://github.com/cursor/plugins/tree/main/pstack), built around her three elemental skills.
+
+> "i think in 2027 you will probably only need these 3 elemental ones so your agents can work more autonomously"
+>
+> [poteto](https://x.com/poteto/status/2137630422595231887), the author of pstack, on `/design-principles`, `/project-goals`, and `/empirical-research`
+
+rage-pstack ships its own versions of those three skills. She hasn't published hers, so these are rage-pstack's interpretation of [her post](https://x.com/poteto/status/2137630422595231887), not her files.
+
+- [`/design-principles`](pstack/skills/design-principles/SKILL.md) writes down the durable rules you use to make decisions in your project. Anything a check can enforce goes into code first, so the rules hold only judgment.
+- [`/project-goals`](pstack/skills/project-goals/SKILL.md) writes down how you measure success, for the whole project and for each subsystem, each goal with a command that measures it.
+- [`/empirical-research`](pstack/skills/empirical-research/SKILL.md) researches a new ask or idea against your principles and skills, checks it by running the real thing, and recommends yes, yes with a change, or no.
+
+**How they fit:**
+
+- The principles and goals live as two skills in your project, `principles` and `goals`, and agents load them on their own when a decision comes up.
+- Research checks a new ask by running the real thing: a prototype, a measurement, or your verification skills, not by reading code.
+- You decide at first, and each call becomes a principle or a check. Once you've evaled the principles against decisions you already made, you tell the principles skill which decisions agents may make alone.
+
+We've tried this once, in Claude Code, on one decision case. Agents with the project's `principles` skill matched the owner's call in 2 of 2 runs, and agents without it in 0 of 2. That shows the skill can change a decision, not how often it does.
+
+**Quick start in Claude Code:**
+
+```bash
+/plugin marketplace add mingleiw/rage-pstack
+/plugin install rage-pstack@rage-pstack
+/rage-pstack:design-principles
+/rage-pstack:project-goals
+/rage-pstack:empirical-research <a new ask or idea>
+```
+
+In Cursor the commands have no prefix, such as `/design-principles`. In Codex, ask for the `rage-pstack:design-principles` skill by name. Install steps for both are under [Install](#install).
+
+## The rest of rage-pstack
+
 ![The same pstack rule side by side: calm on the left, rage on the right](rage/assets/rage-pstack.png)
 
 pstack's rules, yelled.
@@ -8,7 +42,7 @@ rage-pstack is a fork of [pstack](https://github.com/cursor/plugins/tree/main/ps
 
 The rage is aimed at the agent and at the bugs. It is never aimed at a person. A check in CI rejects insults and profanity that sits next to a word for a person. What the agent writes for people, such as replies, PRs, commit messages, and docs, still follows pstack's unslop and technical-writing rules.
 
-It also adds six skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [`/delusional`](pstack/skills/delusional/SKILL.md), [`/craft`](pstack/skills/craft/SKILL.md), [`/design-principles`](pstack/skills/design-principles/SKILL.md), [`/project-goals`](pstack/skills/project-goals/SKILL.md), and [`/empirical-research`](pstack/skills/empirical-research/SKILL.md), and a glossary of words to yell at a swarm.
+Besides the three skills above, it adds [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [`/delusional`](pstack/skills/delusional/SKILL.md), and [`/craft`](pstack/skills/craft/SKILL.md), and a glossary of words to yell at a swarm.
 
 ## What it adds over pstack
 
@@ -16,7 +50,6 @@ It also adds six skills, [`/rageprompt`](pstack/skills/rageprompt/SKILL.md), [`/
 - **`/rageprompt`.** One command runs the whole rigor stack on a task: convert a delusional or taste-only prompt into a measurable check, parallel builds, fuzzing, invariants, bugs into tests, shift each bug's check earlier, garden the repo, and a real verify run. Every gate ends as a row in the report with its artifact. The agent can't quietly skip one; only you can waive it. This rule came from testing: the first end-to-end run skipped the parallel build and buried it in a note, so the skill now reports a skipped gate as failed.
 - **`/delusional`.** Raises a modest or taste-only target by an order of magnitude on the axis you already named. It names the tame ceiling, the lever, the hard invariant, and the proof bar, then runs `/rageprompt`. A yell with no stack under it is a slogan.
 - **`/craft`.** Turns "make it feel good" into mechanics borrowed from AAA game feel and economy design. Each mechanic carries an obligation and the evidence that proves it.
-- **`/design-principles`, `/project-goals`, `/empirical-research`.** Three skills for letting agents make decisions on your behalf. The first two grow two skills inside your project, `principles` and `goals`, which agents load on their own whenever a decision or a change needs judging. Anything a check can enforce goes into code first, so the text holds only judgment. `/empirical-research` checks a new ask by running the real thing, with prototypes, measurements, and your verification skills, then recommends yes or no. You decide at first, and you eval the principles before handing decisions over.
 - **Works on Windows checkouts.** In upstream, a checkout with `core.autocrlf=true` turns the markdown files to CRLF, and the harness generator then fails its frontmatter check for every skill. This fork fixes that and its own voice checker, with tests. Both fixes were found and made by `/rageprompt` runs on this repo.
 - **Calm when you want it.** Both voices ship from the same source, and one command switches between them. The rules underneath are identical.
 
@@ -38,8 +71,6 @@ Every task, hidden test, plan, and per-round table is in [`rage/eval`](rage/eval
 ## Credit
 
 pstack is by Lauren Tan, MIT licensed, and lives in [cursor/plugins](https://github.com/cursor/plugins). This fork keeps the upstream [LICENSE](pstack/LICENSE) and attribution, and every rage skill names pstack as its source. Report a bug in a rule upstream. Report a bug in the voice here.
-
-`/design-principles`, `/project-goals`, and `/empirical-research` are inspired by [poteto's post](https://x.com/poteto/status/2137630422595231887) naming these three as the elemental skills that let agents decide on your behalf. She hasn't published her versions. These are rage-pstack's interpretation of the post, not her files.
 
 ## Install
 
@@ -68,7 +99,6 @@ Then start with:
 /rage-pstack:rageprompt <your task>
 /rage-pstack:delusional <your task>
 /rage-pstack:craft <your task>
-/rage-pstack:empirical-research <a new ask or idea>
 ```
 
 Claude Code prefixes plugin commands, so every `/<skill>` in pstack's docs is `/rage-pstack:<skill>` here.
