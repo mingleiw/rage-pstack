@@ -1,42 +1,48 @@
 ---
 name: project-goals
-description: "Write and keep measurable goals for the whole project and each subsystem in docs/decisions/goals.md: each with a scope, a command that measures it, a target, and the last measured value. Use for /project-goals, 'how do we know this project is working', or before deciding an ask that trades one goal against another."
+description: "Set up and grow how the project measures success, overall and for each subsystem, as a project skill that agents consult when they judge a change or an idea. Every goal comes with a command that measures it. Use for /project-goals, or when nobody can say whether a change made the project better."
 disable-model-invocation: true
 ---
 
 # Project Goals
 
-A goal says how you know the project, or one of its subsystems, is succeeding. A goal with no way to measure it is a wish. Every goal here comes with a command that measures it, and a target.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
-Goals pair with [design-principles](../design-principles/SKILL.md): principles say what wins in a tradeoff, and goals say what you're trying to move. The [empirical-research](../empirical-research/SKILL.md) skill uses both to decide new asks.
+Goals say how you measure the success of the whole project and of each subsystem. A goal you can't measure is a wish. They live in the project as a skill, so an agent reads them whenever it judges whether a change, an ask, or an idea helps.
 
-## Write a goal
+## Set up the project skill
 
-Each entry in `docs/decisions/goals.md` has this shape:
+If `.cursor/skills/goals/SKILL.md` doesn't exist, create it:
 
 ```
-## G2: Report renders under 200ms
-- scope: src/report
-- measure: `node bench/report.mjs --p95`
-- target: p95 under 200ms on fixtures/large.csv
-- last: 140ms, 2026-12-29
+---
+name: goals
+description: "How <project> measures success, overall and for <subsystems>. Apply when judging whether a change, an ask, or an idea helps or hurts."
+---
+
+# Goals
+
+## Overall
+- <What success means.> Measure: `<command>`. Target: <number, unit, and input>. Last: <value>, <date>.
+
+## <subsystem>
+- ...
 ```
 
-1. **scope** is `project` for the whole project, or the path of the subsystem the goal covers. Write at least one `project` goal. Give each subsystem that has its own owner or its own failure mode one goal of its own.
-2. **measure** is a command in backticks that prints the number or the pass/fail result. If no command exists, building it is the first job. Use [create-verification-skill](../create-verification-skill/SKILL.md) when the goal needs the app driven the way a user drives it.
-3. **target** is the bar, with its unit and the input it's measured on.
-4. **last** is the most recent measured value and its date. Update it every time you run the command.
+Leave out `disable-model-invocation`, so agents load the skill on their own. Name the subsystems in the description.
 
-## Measure, don't estimate
+## Make every goal measurable
 
-Run every goal's command with `node <skill dir>/../empirical-research/scripts/decisions.mjs goals`. Before you trust a number, apply [explain-the-number](../principle-explain-the-number/SKILL.md), and the [benchmark-checklist](../benchmark-checklist/SKILL.md) for timings.
+1. Write one goal for the project as a whole, and one for each subsystem that can succeed or fail on its own.
+2. Give each goal a command that prints the measurement. If none exists, building it comes first: a benchmark script, a test, or a verification skill that drives the real app, from the [create-verification-skill](../create-verification-skill/SKILL.md) skill.
+3. Run the command and write down the result. Before you trust a number, find what limits it, and rule out that it measured something else.
 
-## Shift it left
+## Shift left
 
-A goal that can fail a build should. When a target is stable, turn it into a test or CI step that fails when the target is missed, and point the goal's `measure` at that check. A goal that only lives in this file drifts.
+A goal that can fail a build should. When a target is stable, turn it into a test or CI check that fails when the target is missed, and point the goal at that check. A goal that lives only in text drifts.
 
-## When goals conflict
+## Grow it with the owner
 
-Two goals that pull against each other need a principle that says which one wins. Bring the conflict to the human, record the answer in `log.md`, and write the principle with [design-principles](../design-principles/SKILL.md).
+The owner says what success means. You propose the measure and the target, and the owner approves them. When two goals pull against each other, bring the conflict to the owner. The answer is a principle for the [design-principles](../design-principles/SKILL.md) skill.
 
-After you edit the file, run `decisions.mjs check` and fix every problem it reports.
+Eval the goals skill the way that skill evals the principles. If agents judge changes the same way with or without the skill, it isn't earning its place.

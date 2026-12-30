@@ -99,9 +99,9 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Keep a decision log during a run, and review it afterward | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [`/setup-pstack`](../setup-pstack/SKILL.md) |
 | Turn their own working habits into a personal mode skill | [`/automate-me`](../automate-me/SKILL.md) |
-| Write down the project's own principles, each settling a named tradeoff and enforced by a check where one can be | [`/design-principles`](../design-principles/SKILL.md) |
-| Set measurable goals for the project and its subsystems, each with a command that measures it | [`/project-goals`](../project-goals/SKILL.md) |
-| Get a yes or no on a new ask or idea, decided against the principles and goals with evidence, and logged | [`/empirical-research`](../empirical-research/SKILL.md) |
+| Grow the project's own principles so agents decide the way they would, with enforceable rules moved into code | [`/design-principles`](../design-principles/SKILL.md) |
+| Set how the project and each subsystem measure success, each with a command | [`/project-goals`](../project-goals/SKILL.md) |
+| Research a new ask or idea against the principles and skills, checked by running the real thing | [`/empirical-research`](../empirical-research/SKILL.md) |
 | Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
 | Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`/no-prose`](../no-prose/SKILL.md) |

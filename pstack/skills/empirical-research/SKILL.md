@@ -1,64 +1,39 @@
 ---
 name: empirical-research
-description: "Decide a new ask or idea against the project's principles and goals, backed by evidence you gathered: a run, a measurement, a repro, or code you read. The answer can be no. Asks the human when the record doesn't cover the case yet, records every decision, and replays human decisions blind to check the record reproduces them. Use for /empirical-research, 'should we do X', or a new ask that changes direction."
+description: "Research a new ask or idea against the project's principles and skills, and check it empirically by running the real thing: a prototype, a measurement, or the project's verification skills. Recommends yes, yes with a change, or no. Use for /empirical-research, 'should we do X', or a new idea worth testing before anyone builds it."
 disable-model-invocation: true
 ---
 
 # Empirical Research
 
-A new ask or idea gets a verdict: yes, yes with a change, or no. The verdict comes from the project's [principles](../design-principles/SKILL.md) and [goals](../project-goals/SKILL.md), and from evidence you gathered in this session. An opinion is not evidence. Neither is what the code probably does.
+A new ask or idea gets researched against the project's principles and skills, and checked empirically. Be empirical: run the real thing and report what happened. Reading code tells you where to look. It isn't the check. Neither is reasoning about the idea in the abstract, or a review of it.
 
-Everything lives in `docs/decisions/` in the project. The helper is `node <skill dir>/scripts/decisions.mjs`, and every command takes `--dir` and `--root`.
+## 1. Read what the project already decided
 
-## 1. Read the record
+Restate the ask in one sentence. List the project's skills in `.cursor/skills/` and read the ones that apply: the principles, the goals, and any verification skills. Name the principles and goals the ask touches. If the project has no principles or goals yet, say so. The answer you bring back is the first material for them.
 
-Run `decisions.mjs check` and `decisions.mjs status`. If the folder doesn't exist yet, create `principles.md`, `goals.md`, and `log.md`, each with a one-line title. `status` prints the mode:
+## 2. Find the question that decides it
 
-- **ask the human:** fewer than 5 held-out human decisions, or the last blind replay is missing, stale, or under 80%. A human decision is held out when no principle's `from` cites it, so it can test the principles instead of being their source.
-- **decide alone:** the principles reproduced held-out human decisions closely enough to be trusted.
+Name the one or two facts that would change the answer. For example: does it move the goal, does it break a principle, or does the problem it solves exist.
 
-## 2. Restate the ask and find what applies
+## 3. Check it empirically
 
-Restate the ask in one sentence. List the principles and goals it touches, by ID. Search `log.md` for a similar past decision.
+Pick the cheapest experiment that answers the question, and run it:
 
-## 3. Gather evidence
+- **Prototype:** build the smallest version in a scratch branch or worktree.
+- **Measure:** run the goals' measure commands before and after the prototype.
+- **Drive the real app:** use the project's verification skills, the way a user would.
+- **Reproduce:** run the bug or limit the ask is about.
+- **Prove:** where the project has formal checks, run them against the prototype.
 
-Pick the cheapest evidence that could change the verdict, and get it:
+Report the commands and what they printed. Before you trust a number, find what limits it. If you can't run the experiment, say what's missing, and don't give a verdict on a guess.
 
-- A goal is at stake: run its `measure` command before and after a spike of the change, in a scratch branch or worktree. Report both numbers.
-- A claimed bug or limit: reproduce it.
-- A claim about how the code works: read the code and cite `file:line`, using the [how](../how/SKILL.md) skill if it's large.
-- A tradeoff between two approaches: build the smallest version of each and measure.
+## 4. Recommend
 
-Record the command and its output. If you couldn't get the evidence, say so, and don't decide on a guess.
+Recommend yes, yes with a change, or no, and cite the principles, goals, and results. No is a good answer when the evidence says so.
 
-## 4. Decide, or ask
+Until the owner hands this kind of decision over, in the principles skill, bring the recommendation to the owner and let them decide. Keep doing everything else in the meantime. When their call differs from yours, or no principle covered the case, treat it as a lesson. Add the principle with the [design-principles](../design-principles/SKILL.md) skill, or shift it left into a check.
 
-- **Covered, and the mode is decide alone:** decide. Cite the principles, goals, and evidence. No is a valid answer: the ask breaks a principle, or the evidence shows it misses or hurts a goal.
-- **Covered, but the mode is ask the human:** write your recommended verdict, with the citations and evidence, and ask the human to confirm or correct it. Their answer is a held-out case: it tests the principles you cited.
-- **Not covered,** because no principle settles the tradeoff or the ask conflicts with a goal: ask the human, whatever the mode. Put the tradeoff in one sentence, give the options and the evidence, and recommend one. Asking for a direction call is not blocking on reversible work. Keep doing everything else in the meantime, per [never-block-on-the-human](../principle-never-block-on-the-human/SKILL.md).
+Delete the prototypes afterwards, unless the owner wants to keep one.
 
-## 5. Record it
-
-Append the decision to `log.md`:
-
-```
-## D7: Cache parsed CSVs on disk
-- ask: cache parsed CSVs between runs to speed up reports
-- verdict: no, the measured gain is 4ms against a 200ms target, and P2 rules out the cache library
-- by: agent
-- cites: P2, G2
-- evidence: `node bench/report.mjs --p95`, 140ms before, 136ms with the spike
-```
-
-Use `by: human` when the human made the call, with their words in the verdict. When a human answer settles a tradeoff no principle covered, add the principle with [design-principles](../design-principles/SKILL.md) and cite the decision in its `from`. Then run `decisions.mjs check`.
-
-## Calibrate
-
-This checks whether the record leads an agent to the same calls the human made. Run it after the principles or goals change, and before relying on decide alone:
-
-1. `decisions.mjs cases > cases.json` lists the held-out human decisions with their verdicts hidden. Decisions a principle was written from are left out, because replaying them only proves the principle repeats its source.
-2. Give one fresh subagent only `principles.md`, `goals.md`, and `cases.json`, not `log.md`. Ask it for a yes or no on each case, written as `answers.json`, for example `{"D3": "no"}`.
-3. `decisions.mjs agree answers.json` scores the answers and writes `calibration.json`.
-
-Each miss means a principle is missing, vague, or wrong. Fix the principle, not the case, and replay again. Report the score to the human as a number of matches out of the total.
+**Reply:** the ask, the principles and goals it touches, the experiment and its results, your recommendation, and what the owner needs to decide.
