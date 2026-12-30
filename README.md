@@ -1,5 +1,7 @@
 # rage-pstack
 
+A fork of poteto's [pstack](https://github.com/cursor/plugins/tree/main/pstack), built around her three elemental skills.
+
 > "i think in 2027 you will probably only need these 3 elemental ones so your agents can work more autonomously"
 >
 > [poteto](https://x.com/poteto/status/2137630422595231887), the author of pstack, on `/design-principles`, `/project-goals`, and `/empirical-research`
@@ -10,7 +12,11 @@ rage-pstack ships its own versions of those three skills. She hasn't published h
 - [`/project-goals`](pstack/skills/project-goals/SKILL.md) writes down how you measure success, for the whole project and for each subsystem, each goal with a command that measures it.
 - [`/empirical-research`](pstack/skills/empirical-research/SKILL.md) researches a new ask or idea against your principles and skills, checks it by running the real thing, and recommends yes, yes with a change, or no.
 
-**How they fit.** The principles and goals live as two skills in your project, `principles` and `goals`, and agents load them on their own when a decision comes up. Research checks a new ask with a prototype, a measurement, or your verification skills, not by reading code. You stay in the loop at first: the agent recommends, you decide, and each call becomes a principle or a check. When the principles cover enough, eval them by running agents with and without them on decisions you already made. Then tell the principles skill which decisions agents may make alone.
+**How they fit:**
+
+- The principles and goals live as two skills in your project, `principles` and `goals`, and agents load them on their own when a decision comes up.
+- Research checks a new ask by running the real thing: a prototype, a measurement, or your verification skills, not by reading code.
+- You decide at first, and each call becomes a principle or a check. Once you've evaled the principles against decisions you already made, you tell the principles skill which decisions agents may make alone.
 
 We've tried this once, in Claude Code, on one decision case. Agents with the project's `principles` skill matched the owner's call in 2 of 2 runs, and agents without it in 0 of 2. That shows the skill can change a decision, not how often it does.
 
