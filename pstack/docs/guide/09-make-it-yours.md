@@ -26,11 +26,11 @@ Update mode mines only the history since the skill last changed. It keeps rules 
 /empirical-research should we add a disk cache for parsed CSVs?
 ```
 
-Together they keep a decision record in your project, under `docs/decisions/`. [`/design-principles`](../../skills/design-principles/SKILL.md) writes principles that each settle a named tradeoff and name the check that enforces them. [`/project-goals`](../../skills/project-goals/SKILL.md) writes goals for the project and each subsystem, each with a command that measures it. [`/empirical-research`](../../skills/empirical-research/SKILL.md) decides a new ask against both, with evidence it gathered: a measurement, a repro, or code it read. The answer can be no.
+[`/design-principles`](../../skills/design-principles/SKILL.md) grows a `principles` skill inside your project: durable rules for decisions the code can't settle. Anything a check can enforce goes into code first, so the skill holds only judgment. [`/project-goals`](../../skills/project-goals/SKILL.md) grows a `goals` skill: how the project and each subsystem measure success, each with a command. Agents load both on their own whenever a decision comes up. [`/empirical-research`](../../skills/empirical-research/SKILL.md) researches a new ask against them and checks it by running the real thing. The answer can be no.
 
-While the record is thin, it brings each call to you and logs your answer. It decides alone once an agent shown only the principles and goals reproduces at least 80% of five or more of your decisions blind. Those must be decisions no principle was written from, so the replay tests the principles instead of their sources. Run `/empirical-research calibrate` after you change a principle or goal. `decisions.mjs check` checks the format, so it can run in CI.
+Stay in the loop at first. The agent recommends, you decide, and each call you make becomes a principle or a check. Once the principles cover enough, eval them: run fresh agents with and without them on decisions you already made, and keep the text that moves them toward your call. Then tell the principles skill which decisions agents may make alone.
 
-The `principle-*` skills are pstack's general rules. `/design-principles` holds your project's own.
+The `principle-*` skills are pstack's general rules. Your `principles` skill holds your project's own.
 
 ## Capture a session's lessons with `/reflect`
 

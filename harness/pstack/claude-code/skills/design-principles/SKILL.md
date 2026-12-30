@@ -1,43 +1,64 @@
 ---
 name: design-principles
-description: "Write and keep the project's own design principles in docs/decisions/principles.md: each one settles a named tradeoff, says what wins, and names the test, lint, type, or CI check that enforces it. Use for /design-principles, 'what are our principles', or when a decision repeats and no principle settles it."
+description: "Set up and grow the project's design principles: durable rules for making decisions, kept as a project skill that agents consult on their own. Moves every enforceable rule into code first, so the principles hold only judgment, and evals them before the owner hands decisions over. Use for /design-principles, after the owner corrects an agent, or when the same decision keeps coming back."
 disable-model-invocation: true
 ---
 
 # Design Principles
 
-A principle is a durable rule for making decisions in this project. It settles a real tradeoff, so an agent can choose the way the owner would. "Write good code" settles nothing. "Exact totals over fast totals" does.
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. In Codex, read [the Codex adapter](../../docs/harness/codex.md) once per session before you follow this skill. Each maps the Cursor names in pstack skills to its harness.
 
-These are the project's principles, stored in its repository. The `principle-*` skills are pstack's general engineering rules and ship with the plugin. Link to one when a project principle builds on it. Don't restate it.
+Principles are durable rules you use to make decisions in this project. With enough of them, an agent can decide the way the owner would. They live in the project as a skill, so an agent reads them whenever a decision comes up, without anyone pasting them into a prompt.
 
-This skill, [project-goals](../project-goals/SKILL.md), and [empirical-research](../empirical-research/SKILL.md) work as a set. Principles say what wins. Goals say how success is measured. Research decides new asks against both, with evidence, and records each decision in `docs/decisions/log.md`.
+## Shift left first
 
-## Write a principle
+Before you write a principle, try to make it unnecessary. A rule that code can check belongs in code, as far left as it goes:
 
-Each entry in `docs/decisions/principles.md` has this shape:
+1. Make the wrong thing impossible with structure: one owner per piece of state, one supported way to do each task.
+2. Block it with a type, or with a lint or CI check whose error names the fix.
+3. Catch it with a test.
+
+Prove each check fails on a real violation, then delete any text that restates it. What's left is judgment: a tradeoff no check can settle. Only that becomes a principle. The [correct](../correct/SKILL.md) skill goes deeper.
+
+Whenever the owner corrects an agent, shift left. Fix the mistake at the highest level above, and write a principle only for the part that stays a judgment call.
+
+## Set up the project skill
+
+Look for an existing `principles` skill in `.cursor/skills/`, `.claude/skills/`, and `.agents/skills/`, checking all three paths as written, and keep editing that one copy. If it isn't in this harness's skills folder, add a plain `principles/SKILL.md` there, not a symlink, with the same frontmatter and one line telling the agent to read and follow the copy, so agents here load it too. If no copy exists, create `.cursor/skills/principles/SKILL.md`:
 
 ```
-## P3: Exact totals over fast totals
-- settles: a fast approximate total vs an exact total
-- wins: exact
-- unless: the number is a preview the user can refresh
-- enforced by: `test/totals.property.test.js`
-- from: human, 2026-12-29, D4
+---
+name: principles
+description: "<project>'s design principles. Apply before any decision the code and its checks don't settle: <the kinds of decisions they cover>."
+---
+
+# Principles
+
+- **<this> over <that>.** <When it applies, and when the other side wins.> <The owner's example or words.>
 ```
 
-1. **settles** names both sides of the tradeoff, as "<this> vs <that>". If you can't name the losing side, it isn't a principle yet.
-2. **wins** names the side that wins. **unless** names the case where the other side wins, if there is one.
-3. **enforced by** names the check that fails when the principle is broken: a test, a lint rule, a type, or a CI step. Prefer a check to prose, per the [encode-lessons-in-structure](../principle-encode-lessons-in-structure/SKILL.md) principle. Write `prose` only when no check can express it yet, and treat each prose principle as a candidate for a check.
-4. **from** names the source: the human and the date, and the decisions in `log.md` it came from. Calibration leaves the cited decisions out, because a principle can't be tested on its own source.
+Leave out `disable-model-invocation`. The description is what makes agents load the skill on their own, so it must name the kinds of decisions the principles cover. Update it whenever a principle adds a new kind.
 
-## Where principles come from
+A principle names both sides of a tradeoff and says which one wins. "Write good code" settles nothing. Don't restate code, checks, or pstack's `principle-*` skills. Where a check enforces part of a principle, link the check and keep only the judgment.
 
-Don't invent principles for the owner. Mine them from decisions the owner already made: the `by: human` entries in `log.md`, review comments, and reverted changes. When two decisions point the same way, write the rule that covers both and cite them.
+## Grow it with the owner
 
-Early on, the file is thin, and most asks won't be covered. That is expected. The [empirical-research](../empirical-research/SKILL.md) skill brings an uncovered case to the human and records the answer. This skill turns those answers into principles.
+The principles are the owner's, not yours. At first, stay in the loop. When a decision isn't settled by a check or a principle, bring it to the owner with your recommendation and evidence. Then write their answer as a principle, or shift it left. Past corrections, review comments, and reverts are good sources. Propose a principle in the owner's words, and add it once the owner agrees with the wording.
 
-## Keep it small
+Delete a principle that no longer changes a decision, and one that a check now enforces.
 
-Ten principles that settle real conflicts beat forty that restate common sense. When a principle is fully enforced by a check and nobody has argued about it in months, it can shrink to one line that points at the check. Delete a principle that no decision has cited and no check enforces.
+## Eval them
 
-After you edit the file, run `node <skill dir>/../empirical-research/scripts/decisions.mjs check` and fix every problem it reports. Any change to the principles invalidates the last calibration, until `/empirical-research calibrate` runs again.
+Text can make an agent worse as well as better. Once the principles cover a few real decisions, check that they lead agents to the owner's call:
+
+1. Pick decisions the owner already made, from history, that the principles should settle. Add one ordinary task they shouldn't affect.
+2. Write each as a plain request, the way a user would ask it. Nothing in the prompt, file names, or directory names says it's a test.
+3. Run fresh agents in clean copies of the project from before the decision, with the principles skill and without it, at least twice each.
+4. Compare each run's decision with the owner's. Read the transcripts to confirm which runs opened the skill.
+5. Keep a principle that moves decisions toward the owner's. Rewrite or delete one that doesn't, or that misleads the ordinary task. Turn a repeated miss into a check.
+
+Report each case to the owner: the owner's decision, and what the runs with and without the skill decided. The [eval playbook](../poteto-mode/playbooks/eval.md) has the full method.
+
+## Hand over
+
+The owner decides when agents may decide alone, and on what. Write it in the principles skill in the owner's words. For example: "Decide dependency asks yourself. Bring me anything that changes the file format." Until then, agents recommend and the owner decides.
