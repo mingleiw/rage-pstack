@@ -12,7 +12,7 @@ A new ask or idea gets researched against the project's principles and skills, a
 
 ## 1. Read what the project already decided
 
-Restate the ask in one sentence. List the project's skills in `.cursor/skills/` and read the ones that apply: the principles, the goals, and any verification skills. Name the principles and goals the ask touches. If the project has no principles or goals yet, say so. The answer you bring back is the first material for them.
+Restate the ask in one sentence. List the project's skills in `.cursor/skills/`, `.claude/skills/`, and `.agents/skills/`, checking all three paths as written, and read the ones that apply: the principles, the goals, and any verification skills. Name the principles and goals the ask touches. If the project has no principles or goals yet, say so. The answer you bring back is the first material for them.
 
 ## 2. Find the question that decides it
 

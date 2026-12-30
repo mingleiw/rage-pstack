@@ -26,7 +26,7 @@ Whenever the owner corrects an agent, shift left. Fix the mistake at the highest
 
 ## Set up the project skill
 
-If `.cursor/skills/principles/SKILL.md` doesn't exist, create it:
+Look for an existing `principles` skill in `.cursor/skills/`, `.claude/skills/`, and `.agents/skills/`, checking all three paths as written, and keep editing that one copy. If it isn't in this harness's skills folder, add a plain `principles/SKILL.md` there, not a symlink, with the same frontmatter and one line telling the agent to read and follow the copy, so agents here load it too. If no copy exists, create `.cursor/skills/principles/SKILL.md`:
 
 ```
 ---

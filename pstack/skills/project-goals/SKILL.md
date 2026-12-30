@@ -10,7 +10,7 @@ Goals say how you measure the success of the whole project and of each subsystem
 
 ## Set up the project skill
 
-If `.cursor/skills/goals/SKILL.md` doesn't exist, create it:
+Look for an existing `goals` skill in `.cursor/skills/`, `.claude/skills/`, and `.agents/skills/`, checking all three paths as written, and keep editing that one copy. If it isn't in this harness's skills folder, add a plain `goals/SKILL.md` there, not a symlink, with the same frontmatter and one line telling the agent to read and follow the copy, so agents here load it too. If no copy exists, create `.cursor/skills/goals/SKILL.md`:
 
 ```
 ---
